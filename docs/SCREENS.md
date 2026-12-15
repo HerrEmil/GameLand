@@ -1,0 +1,53 @@
+# Game Land screen map
+
+Game Land is one page with no routes. Every view is a `<div class="screen">` in `index.html`, and `carny.game.showScreen(id)` in `scripts/game.js` swaps which one is active. The URL never changes, so a screen can only be reached by clicking through from the splash screen.
+
+Each screen's code is `scripts/screen.<id>.js`, loaded the first time the screen is shown.
+
+```mermaid
+flowchart LR
+  Boot((open /)) --> Splash[splash-screen]
+  Boot -.->|iOS Safari, not installed| Install[install-screen]
+  Splash -->|click anywhere| Menu[main-menu]
+  Menu -->|game button| Game[one of 13 games]
+  Menu -->|HIGH SCORES| Scores[high-scores]
+  Game -->|back button| Menu
+  Scores -->|back button| Menu
+```
+
+## Reaching a screen
+
+1. Open `/`. The page boots to `splash-screen`. On iOS Safari outside an installed app it boots to `install-screen` instead, which has no way forward.
+2. Click `#splash-screen` to reach `main-menu`.
+3. Click `#main-menu button[name="<id>"]`. The button's `name` is the screen id.
+4. Every game and `high-scores` has one back button, `#<id> button`, which returns to `main-menu`.
+
+## Screens
+
+| Screen id | Menu label | What it is | Browser test |
+| --- | --- | --- | --- |
+| `splash-screen` | — | Title screen; any click continues | every spec passes through it |
+| `install-screen` | — | "Add to Home Screen" prompt for iOS Safari | none |
+| `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts` |
+| `bear-hunt` | BEAR HUNT | Bear Hunt | none |
+| `game2` | BLOCK BREAKER | Paddle-and-ball brick game | `game.game2.spec.ts` |
+| `game3` | CAVE FLYER | Hold-to-thrust jetpack through cave gaps | none |
+| `game4` | TOWER STACK | One-button slab stacker | `game.game4.spec.ts` |
+| `snake` | SNAKE | Snake | `game.snake.spec.ts` |
+| `road-cross` | ROAD CROSS | Road Cross | `game.road-cross.spec.ts` |
+| `dash-run` | DASH RUN | Dash Run | `game.dash-run.spec.ts` |
+| `sky-hopper` | SKY HOPPER | Sky Hopper | `game.sky-hopper.spec.ts` |
+| `tile-2048` | 2048 | 2048 | `game.tile-2048.spec.ts` |
+| `star-blaster` | STAR BLASTER | Star Blaster | `game.star-blaster.spec.ts` |
+| `tetra` | TETRA | Tetra | `game.tetra.spec.ts` |
+| `missile-command` | MISSILE COMMAND | Missile Command | `game.missile-command.spec.ts` |
+| `astro-drift` | ASTRO DRIFT | Astro Drift | none |
+| `high-scores` | HIGH SCORES | Best score per game, read from `localStorage` (`gameland.hi.<id>`) | none |
+| `help-screen` | HELP (disabled) | Empty placeholder; the button is disabled | — |
+| `settings-screen` | SETTINGS (disabled) | Empty placeholder; the button is disabled | — |
+
+Three ids do not match their names: `game2` is Block Breaker, `game3` is Cave Flyer and `game4` is Tower Stack.
+
+## Evidence
+
+`npm test` builds `dist/`, serves it on port 5052 and runs the specs in `tests/playtest/`. A local run leaves a screenshot per test in `test-results/<test>-chromium/test-finished-1.png`, a `trace.zip` beside it for a failed test, and an HTML report in `playwright-report/index.html`. Both folders are git-ignored. A change to a screen with no browser test needs a new spec, or it leaves no picture.
