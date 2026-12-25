@@ -11,7 +11,8 @@ carny.game = (function () {
 	// manifest is present (unbuilt dev tree, small unhashed scripts) we fall back
 	// to the plain path.
 	var loading = {},
-		manifest;
+		manifest,
+		request = 0;
 
 	function loadManifest() {
 		if (!manifest) {
@@ -47,7 +48,13 @@ carny.game = (function () {
 	}
 
 	function showScreen(screenId) {
+		// Only the latest request may switch screens. A script that arrives
+		// after the player picked something else must not take the screen back.
+		var token = ++request;
 		loadScreen(screenId).then(function () {
+			if (token !== request) {
+				return;
+			}
 			var activeScreen = document.querySelector("#game .screen.active"),
 				screen = document.getElementById(screenId);
 			if (activeScreen) {
