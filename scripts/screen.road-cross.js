@@ -236,7 +236,7 @@ carny.screens["road-cross"] = (function () {
 		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
 		c.fillStyle = "rgba(10,20,10,0.78)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
-		c.fillStyle = "#ff9f9f"; c.font = "bold 68px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);
+		c.fillStyle = "#ff9f9f"; c.font = "bold " + Math.min(68, W / 6) + "px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);
 		c.fillStyle = "#fff"; c.font = "bold 42px Roboto, sans-serif"; c.fillText("Score  " + s.score, cx, H * 0.47);
 		c.fillStyle = nb ? "#ffd23a" : "#bfe6a8"; c.font = "bold 28px Roboto, sans-serif";
 		c.fillText((nb ? "★ NEW BEST  " : "Best  ") + s.best, cx, H * 0.56);

@@ -179,13 +179,15 @@ carny.screens["bear-hunt"] = (function () {
 	function hud() {
 		var fs = Math.max(20, Math.min(34, W / 22));
 		c.textBaseline = "top"; c.fillStyle = "#2c2113"; c.font = "bold " + fs + "px Roboto, sans-serif";
-		c.textAlign = "left"; c.fillText("SCORE " + s.score, 20, 18);
-		c.textAlign = "right"; c.fillText("BEST " + s.best, W - 20, 18);
+		var sc = "SCORE " + s.score, be = "BEST " + s.best,
+			room = W - 64 - 2 * Math.max(c.measureText(sc).width, c.measureText(be).width);   // what the two leave for the time bar
+		c.textAlign = "left"; c.fillText(sc, 20, 18);
+		c.textAlign = "right"; c.fillText(be, W - 20, 18);
 		if (s.combo >= 2) {
 			c.textAlign = "left"; c.font = "bold " + Math.round(fs * 0.78) + "px Roboto, sans-serif";
 			c.fillStyle = "#b5471f"; c.fillText("COMBO " + s.combo + (mult() > 1 ? "  " + mult() + "×" : ""), 20, 18 + fs + 6);
 		}
-		var bw = Math.min(360, W * 0.42), bx = (W - bw) / 2, by = 22, bh = 20, fr = Math.max(0, s.time / ROUND);
+		var bw = Math.max(40, Math.min(360, W * 0.42, room)), bx = (W - bw) / 2, by = 22, bh = 20, fr = Math.max(0, s.time / ROUND);
 		c.fillStyle = "rgba(0,0,0,0.15)"; rrect(bx, by, bw, bh, 10); c.fill();
 		c.fillStyle = fr < 0.25 ? "#c0392b" : "#3a7d3a"; rrect(bx, by, bw * fr, bh, 10); c.fill();
 		c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "bold 16px Roboto, sans-serif";
@@ -200,7 +202,7 @@ carny.screens["bear-hunt"] = (function () {
 		c.fillStyle = "#fff"; c.font = "bold 46px Roboto, sans-serif"; c.fillText("Score  " + s.score, cx, H * 0.46);
 		c.fillStyle = isBest ? "#ffd23a" : "#d8c9a6"; c.font = "bold 32px Roboto, sans-serif";
 		c.fillText((isBest ? "★ NEW BEST  " : "Best  ") + s.best, cx, H * 0.55);
-		c.fillStyle = "#cfe8ff"; c.font = "26px Roboto, sans-serif"; c.fillText("Tap or press Space to play again", cx, H * 0.68);
+		c.fillStyle = "#cfe8ff"; c.font = Math.min(26, W / 16) + "px Roboto, sans-serif"; c.fillText("Tap or press Space to play again", cx, H * 0.68);
 	}
 
 	// ---- loop + input ----

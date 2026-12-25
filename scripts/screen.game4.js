@@ -179,11 +179,11 @@ carny.screens["game4"] = (function () {
 		var cx = W / 2;
 		c.fillStyle = "rgba(8,12,28,0.8)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
-		c.fillStyle = "#ff9fb0"; c.font = "bold 72px Roboto, sans-serif"; c.fillText("TOPPLED", cx, H * 0.34);
+		c.fillStyle = "#ff9fb0"; c.font = "bold " + Math.min(72, W / 6) + "px Roboto, sans-serif"; c.fillText("TOPPLED", cx, H * 0.34);
 		c.fillStyle = "#fff"; c.font = "bold 44px Roboto, sans-serif"; c.fillText("Height  " + s.score, cx, H * 0.47);
 		c.fillStyle = s.record ? "#ffe066" : "#c2ccff"; c.font = "bold 30px Roboto, sans-serif";
 		c.fillText((s.record ? "★ NEW BEST  " : "Best  ") + s.best, cx, H * 0.56);
-		c.fillStyle = "#eaf0ff"; c.font = "26px Roboto, sans-serif"; c.fillText("Tap or press Space to rebuild", cx, H * 0.69);
+		c.fillStyle = "#eaf0ff"; c.font = Math.min(26, W / 16) + "px Roboto, sans-serif"; c.fillText("Tap or press Space to rebuild", cx, H * 0.69);
 	}
 
 	function active() { return !!(el && el.classList.contains("active")); }

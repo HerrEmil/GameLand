@@ -193,11 +193,11 @@ carny.screens["game2"] = (function () {
 		var cx = W / 2;
 		c.fillStyle = "rgba(8,10,26,0.78)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
-		c.fillStyle = "#ff8f8f"; c.font = "bold 72px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);
+		c.fillStyle = "#ff8f8f"; c.font = "bold " + Math.min(72, W / 6) + "px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);
 		c.fillStyle = "#fff"; c.font = "bold 44px Roboto, sans-serif"; c.fillText("Score  " + s.score, cx, H * 0.47);
 		c.fillStyle = s.record ? "#ffd23a" : "#c9d4f2"; c.font = "bold 30px Roboto, sans-serif";
 		c.fillText((s.record ? "★ NEW BEST  " : "Best  ") + s.best, cx, H * 0.56);
-		c.fillStyle = "#cfe0ff"; c.font = "26px Roboto, sans-serif"; c.fillText("Tap or press Space to play again", cx, H * 0.69);
+		c.fillStyle = "#cfe0ff"; c.font = Math.min(26, W / 16) + "px Roboto, sans-serif"; c.fillText("Tap or press Space to play again", cx, H * 0.69);
 	}
 
 	function active() { return !!(el && el.classList.contains("active")); }

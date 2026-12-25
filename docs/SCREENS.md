@@ -28,6 +28,8 @@ The same path works from the keyboard: Tab to the splash screen's continue butto
 
 The splash screen, the menu and High Scores are drawn on a board of 1024 by 748 px, centred in the window. In a window narrower than 1024 px the board takes the window's width instead: the menu becomes a grid of buttons at least 44 px tall, and High Scores puts its back button above the list. A screen taller than the window scrolls with the page. Games ignore the board and fill the window.
 
+Each game sizes its HUD and its end-screen text from the window's width, so they fit a window as narrow as 320 px; `regression-game-text-fits.spec.ts` plays the seven games that once drew them too wide to their end screens at that width.
+
 The page sets `width=device-width`, so a phone lays it out at its own width. A small desktop window is not a phone: it ignores that setting, so `regression-shell-layout.spec.ts` emulates real phones (`isMobile`) as well as small and large desktop windows.
 
 ## Screens
