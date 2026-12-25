@@ -34,10 +34,15 @@ carny.screens["snake"] = (function () {
 
 	function loadHi() { try { return parseInt(localStorage.getItem(HI), 10) || 0; } catch (e) { return 0; } }
 
-	function layout() {   // square-cell board sized to the viewport, centred
-		cell = Math.max(14, Math.round(Math.min(W, H) / 26));
-		cols = Math.max(6, Math.floor((W - 2 * PAD) / cell));
-		rows = Math.max(6, Math.floor((H - 2 * PAD) / cell));
+	// Square-cell board, centred. A new run takes its grid from the viewport; a
+	// resize mid-run keeps that grid and only refits the cells.
+	function layout(keep) {
+		if (!keep) {
+			cell = Math.max(14, Math.round(Math.min(W, H) / 26));
+			cols = Math.max(6, Math.floor((W - 2 * PAD) / cell));
+			rows = Math.max(6, Math.floor((H - 2 * PAD) / cell));
+		}
+		cell = Math.max(1, Math.floor(Math.min((W - 2 * PAD) / cols, (H - 2 * PAD) / rows)));
 		gw = cols * cell; gh = rows * cell;
 		ox = Math.round((W - gw) / 2); oy = Math.round((H - gh) / 2);
 	}
@@ -56,6 +61,7 @@ carny.screens["snake"] = (function () {
 	}
 
 	function reset() {
+		layout();
 		var hx = cols >> 1, hy = rows >> 1, body = [], i;
 		for (i = 0; i < START; i++) { body.push({ x: hx - i, y: hy }); }   // head first, tail left
 		s = {
@@ -268,9 +274,7 @@ carny.screens["snake"] = (function () {
 	function size() {
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		var pc = cols, pr = rows;
-		layout();
-		if (s && !s.over && (cols !== pc || rows !== pr)) { reset(); }   // grid changed -> rebuild
+		if (s) { if (s.started) { layout(1); } else { reset(); } }
 	}
 	function setup() {
 		el = document.getElementById("snake");
