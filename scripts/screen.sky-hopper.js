@@ -71,9 +71,8 @@ carny.screens["sky-hopper"] = (function () {
 	}
 
 	function reset() {
-		s = { over: false, started: false, climb: 0, score: 0, best: loadHi(), savedBest: 0,
+		s = { over: false, started: false, climb: 0, score: 0, best: loadHi(),
 			x: W / 2, y: 0, vx: 0, vy: 0, dir: 0, ptr: null, plats: [], top: 0, milestone: 0, squash: 0 };
-		s.savedBest = s.best;
 		// Start low, launch with a SPRING kick so the first bounce clears camLine (score
 		// ticks at once); the centred ladder then climbs itself hands-off (playtest).
 		var y0 = H * 0.86, r = hopR(), i;
@@ -85,18 +84,12 @@ carny.screens["sky-hopper"] = (function () {
 		}
 	}
 
-	function persist() {
-		if (s.best > s.savedBest && (s.savedBest === 0 || s.best - s.savedBest >= 5)) {
-			saveHi(s.best); s.savedBest = s.best;
-		}
-	}
 	function bump() {
-		if (s.score > s.best) { s.best = s.score; persist(); }
+		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
 	}
 	function die() {
 		if (s.over) { return; }
 		s.over = true; shake = 14; flash = 1; sfxHit();
-		saveHi(s.best); s.savedBest = s.best;
 	}
 	function bounce(p) {
 		s.y = p.y - hopR(); s.vy = p.sp ? springV() : hopV(); s.squash = 1;

@@ -68,24 +68,20 @@ carny.screens["dash-run"] = (function () {
 	function reset() {
 		s = {
 			over: false, started: false,
-			meters: 0, score: 0, best: loadHi(), savedBest: 0,
+			meters: 0, score: 0, best: loadHi(),
 			speed: 0, feetY: groundY, vy: 0, onGround: true, duck: false,
 			run: 0, obs: [], since: 0, gap: 0, milestone: 0, parX: 0
 		};
-		geo(); s.feetY = groundY; s.savedBest = s.best;
+		geo(); s.feetY = groundY;
 		s.speed = curSpeed(); s.gap = W * 1.1;                // long clear lead-in
 	}
 
 	function bump() {
-		if (s.score > s.best) {
-			s.best = s.score;
-			if (s.best - s.savedBest >= 5) { saveHi(s.best); s.savedBest = s.best; }
-		}
+		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
 	}
 	function hit() {
 		if (s.over) { return; }
 		s.over = true; shake = 14; flash = 1; sfxHit();
-		saveHi(s.best); s.savedBest = s.best;
 	}
 	function jump() {
 		if (s.onGround && !s.over && s.started) {

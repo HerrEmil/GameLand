@@ -83,7 +83,7 @@ carny.screens["tetra"] = (function () {
 		}
 		return false;
 	}
-	function end() { s.over = true; saveHi(s.best); s.savedBest = s.best; sfxHurt(); }
+	function end() { s.over = true; sfxHurt(); }
 	function spawn() {
 		var p = s.nextP;
 		s.nextP = draw();
@@ -126,10 +126,7 @@ carny.screens["tetra"] = (function () {
 
 	function bump(n) {
 		s.score += n;
-		if (s.score > s.best) {
-			s.best = s.score;
-			if (s.savedBest === 0 || s.best - s.savedBest >= 100) { saveHi(s.best); s.savedBest = s.best; }
-		}
+		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
 	}
 
 	function move(dx) {
@@ -164,12 +161,11 @@ carny.screens["tetra"] = (function () {
 
 	function reset() {
 		s = {
-			grid: [], over: false, score: 0, best: loadHi(), savedBest: 0,
+			grid: [], over: false, score: 0, best: loadHi(),
 			level: 0, lines: 0, p: 0, rot: 0, x: 0, y: 0, dropT: 0,
 			bag: [], nextP: 0, cell: 24, bx: 0, by: 0, bw: 0, bh: 0,
 			pdown: false, ox: 0, oy: 0, ax: 0, tot: 0, downAt: 0, gest: false
 		};
-		s.savedBest = s.best;
 		for (var r = 0; r < ROWS; r++) { s.grid.push(new Array(COLS).fill(0)); }
 		s.nextP = draw();
 		spawn();

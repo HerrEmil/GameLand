@@ -62,22 +62,16 @@ carny.screens["star-blaster"] = (function () {
 	}
 
 	function reset() {
-		s = { over: false, started: false, score: 0, best: loadHi(), savedBest: 0,
+		s = { over: false, started: false, score: 0, best: loadHi(),
 			wave: 1, lives: 3, sx: W / 2, vx: 0, dir: 0, ptr: null, inv: 0,
 			bullets: [], bombs: [], fireT: 0,
 			alive: [], aliveCount: 0, ox: 0, dirX: 1, fy: 0, bombT: 0 };
-		s.savedBest = s.best;
 		newWave(true);
 	}
 
-	function persist() {
-		if (s.best > s.savedBest && (s.savedBest === 0 || s.best - s.savedBest >= 20)) {
-			saveHi(s.best); s.savedBest = s.best;
-		}
-	}
 	function bump(n) {
 		s.score += n;
-		if (s.score > s.best) { s.best = s.score; persist(); }
+		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
 	}
 	function start() { if (!s.started) { s.started = true; s.fireT = 0.15; } }
 
@@ -85,7 +79,7 @@ carny.screens["star-blaster"] = (function () {
 		if (s.over || (s.inv > 0 && !overrun)) { return; }
 		s.lives--; s.inv = 1.4; shake = 18; sfxHurt();
 		if (overrun) { s.lives = 0; }
-		if (s.lives <= 0) { s.over = true; saveHi(s.best); s.savedBest = s.best; }
+		if (s.lives <= 0) { s.over = true; }
 	}
 	function clearWave() {
 		bump(50 + s.wave * 10);
