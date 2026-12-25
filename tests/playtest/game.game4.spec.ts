@@ -7,6 +7,10 @@ import { test, expect, type Page } from "@playwright/test";
 // missing screen-script 404. It also drives a full run to a fall and checks the
 // height is scored and persisted to localStorage across a reload — the game's
 // observable score contract.
+//
+// Two more tests leave a run halfway with BACK: a new best must be saved, and a
+// lower score must not overwrite the best that is already there. They run on
+// Playwright's clock with a seeded Math.random, and read the score off the HUD.
 
 const HI_KEY = "gameland.hi.game4";
 
@@ -25,6 +29,54 @@ async function openGame4(page: Page): Promise<void> {
 
 function readHi(page: Page): Promise<number> {
   return page.evaluate((k) => Number(localStorage.getItem(k) || 0), HI_KEY);
+}
+
+// Open the game on a paused test clock, with `best` already saved if it is given.
+// A fillText sentinel keeps the text of the last frame; Math.random is seeded.
+async function openOnClock(page: Page, best?: number): Promise<void> {
+  await page.clock.install({ time: 0 });
+  await page.addInitScript(([key, saved]) => {
+    if (saved) { localStorage.setItem(key, saved); }
+    let seed = 20260717;
+    Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const w = window as any;
+    w.__texts = [];
+    const raf = w.requestAnimationFrame.bind(w);
+    w.requestAnimationFrame = (cb: FrameRequestCallback) => raf((ts: number) => { w.__texts = []; cb(ts); });
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, text: string, ...rest: [number, number, number?]) {
+      w.__texts.push(String(text));
+      return original.call(this, text, ...rest);
+    };
+  }, [HI_KEY, best === undefined ? "" : String(best)]);
+  await page.clock.pauseAt(60_000);
+  await openGame4(page);
+  await page.clock.runFor(100);
+  expect(await hud(page, "BEST")).toBe(best ?? 0);
+}
+
+const texts = (page: Page) => page.evaluate(() => (window as any).__texts as string[]);
+
+async function hud(page: Page, label: "HEIGHT" | "BEST"): Promise<number> {
+  const text = (await texts(page)).find((t) => t.startsWith(`${label} `));
+  expect(text, `the HUD shows ${label}`).toBeDefined();
+  return Number(text!.slice(label.length + 1));
+}
+
+// Score, then leave with BACK while the run is still on. Returns the score the HUD showed.
+async function scoreAndLeave(page: Page, touch: boolean): Promise<number> {
+  // The first press starts the slab sliding, the second drops it while it is over the base.
+  const press = () => touch ? page.locator("#game4 canvas").click() : page.keyboard.press("Space");
+  await press();
+  await page.clock.runFor(300);
+  await press();
+  let score = 0;
+  for (let i = 0; i < 60 && score === 0; i++) { await page.clock.runFor(50); score = await hud(page, "HEIGHT"); }
+  expect(score, "the run scored").toBeGreaterThan(0);
+  expect(await texts(page), "the run is still on").not.toContain("TOPPLED");
+  await page.locator("#game4 button").click();
+  await expect(page.locator("#main-menu")).toHaveClass(/active/);
+  return score;
 }
 
 for (const vp of [
@@ -86,5 +138,37 @@ for (const vp of [
     expect(script404s, "no missing screen-script 404").toEqual([]);
     expect(consoleErrors, "no console error during play").toEqual([]);
     expect(pageErrors, "no unhandled throw during play").toEqual([]);
+  });
+
+  test.describe(`tower stack at ${vp.name}`, () => {
+    const touch = vp.width < 768;   // tap on the small window, keyboard on the desktop one
+    let errors: string[];
+
+    test.beforeEach(async ({ page }) => {
+      errors = [];
+      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+    });
+
+    test("leaving with BACK mid-run keeps a new best", async ({ page }) => {
+      await openOnClock(page);
+      expect(await readHi(page), "nothing is saved yet").toBe(0);
+      const score = await scoreAndLeave(page, touch);
+      expect(await readHi(page), "the new best is saved when leaving mid-run").toBe(score);
+
+      await page.locator('#main-menu button[name="game4"]').click();
+      await expect(page.locator("#game4")).toHaveClass(/active/);
+      await page.clock.runFor(100);
+      expect(await hud(page, "BEST"), "the game shows the new best on the next visit").toBe(score);
+      expect(errors, "no console error or unhandled throw").toEqual([]);
+    });
+
+    test("leaving with BACK mid-run does not lower the best", async ({ page }) => {
+      await openOnClock(page, 999999);
+      await scoreAndLeave(page, touch);
+      expect(await readHi(page), "a lower score does not touch the best").toBe(999999);
+      expect(errors, "no console error or unhandled throw").toEqual([]);
+    });
   });
 }

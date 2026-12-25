@@ -56,6 +56,10 @@ The page sets `width=device-width`, so a phone lays it out at its own width. A s
 
 Three ids do not match their names: `game2` is Block Breaker, `game3` is Cave Flyer and `game4` is Tower Stack.
 
+## Best scores
+
+Each game keeps its best in `localStorage` under `gameland.hi.<id>`, and High Scores reads it from there. Dash Run, Sky Hopper, Star Blaster, Tetra, Missile Command, Road Cross and 2048 save a new best the moment it is set. Bear Hunt, Block Breaker, Cave Flyer, Tower Stack, Snake and Astro Drift save it when the run ends or when the player leaves with BACK. In those six, closing the tab or reloading in the middle of a run still loses that run's best.
+
 ## Evidence
 
 `npm test` builds `dist/`, serves it on port 5052 and runs the specs in `tests/playtest/`. A local run leaves a screenshot per test in `test-results/<test>-chromium/test-finished-1.png`, a `trace.zip` beside it for a failed test, and an HTML report in `playwright-report/index.html`. Both folders are git-ignored. A change to a screen with no browser test needs a new spec, or it leaves no picture.

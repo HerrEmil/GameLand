@@ -1,7 +1,6 @@
 carny.screens["astro-drift"] = (function () {
-	// Astro Drift — free-flight rock blasting (screen id "astro-drift"). Thrust with
-	// momentum in a screen-wrapping void; shots split rocks. Keys/buttons/tap fly and
-	// fire. Best score -> localStorage["gameland.hi.astro-drift"].
+	// Astro Drift — free-flight rock blasting. Thrust with momentum in a
+	// screen-wrapping void; shots split rocks. Keys/buttons/tap fly and fire.
 	var game = carny.game,
 		HI = "gameland.hi.astro-drift",
 		firstRun = true, el, cv, c,
@@ -350,7 +349,7 @@ carny.screens["astro-drift"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;top:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#14263f;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		hold(padBtn("◄", "left:14px;bottom:16px"), "rl");

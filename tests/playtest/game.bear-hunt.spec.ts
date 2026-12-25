@@ -9,6 +9,9 @@ import { test, expect, type Page } from "@playwright/test";
 // plays a whole round on Playwright's clock: the game still runs every frame at the normal step,
 // only the waiting is skipped, and nothing moves between seeing a bear and firing at it.
 // Math.random is seeded so that every run meets the same bears.
+//
+// Two tests leave a run halfway with BACK: a new best must be saved, and a lower score must not
+// overwrite the best that is already there.
 
 const ID = "bear-hunt";
 const HI_KEY = `gameland.hi.${ID}`;
@@ -106,6 +109,29 @@ async function shoot(page: Page, touch: boolean): Promise<void> {
   throw new Error("no bear came within reach in 15 s of play");
 }
 
+// Open the game on the test clock, with `best` already saved if it is given.
+async function openOnClock(page: Page, best?: number): Promise<void> {
+  await page.clock.install({ time: 0 });
+  await page.addInitScript(installSentinels);
+  await openMenu(page);
+  if (best !== undefined) { await page.evaluate(([k, v]) => localStorage.setItem(k, v), [HI_KEY, String(best)]); }
+  await page.clock.pauseAt(60_000);
+  await openGame(page);
+  expect(hud(await play(page, 100), "BEST")).toBe(best ?? 0);
+}
+
+// Score, then leave with BACK while the run is still on. Returns the score the HUD showed.
+async function scoreAndLeave(page: Page, touch: boolean): Promise<number> {
+  await shoot(page, touch);
+  const f = await play(page, 32);
+  const score = hud(f, "SCORE");
+  expect(score, "the run scored").toBeGreaterThan(0);
+  expect(f.texts, "the run is still on").not.toContain("TIME!");
+  await back(page).click();
+  await expect(page.locator("#main-menu")).toHaveClass(/active/);
+  return score;
+}
+
 for (const vp of [
   { name: "mobile 375x812", width: 375, height: 812, touch: true },
   { name: "desktop 1280x800", width: 1280, height: 800, touch: false },
@@ -199,6 +225,24 @@ for (const vp of [
       await openMenu(page);
       await openGame(page);
       expect(hud(await play(page, 100), "BEST"), "the game shows the saved best after a reload").toBe(score);
+      expect(errors, "no console error or unhandled throw").toEqual([]);
+    });
+
+    test("leaving with BACK mid-run keeps a new best", async ({ page }) => {
+      await openOnClock(page);
+      expect(await stored(page), "nothing is saved yet").toBeNull();
+      const score = await scoreAndLeave(page, vp.touch);
+      expect(await stored(page), "the new best is saved when leaving mid-run").toBe(String(score));
+
+      await openGame(page);
+      expect(hud(await play(page, 100), "BEST"), "the game shows the new best on the next visit").toBe(score);
+      expect(errors, "no console error or unhandled throw").toEqual([]);
+    });
+
+    test("leaving with BACK mid-run does not lower the best", async ({ page }) => {
+      await openOnClock(page, 999999);
+      await scoreAndLeave(page, vp.touch);
+      expect(await stored(page), "a lower score does not touch the best").toBe("999999");
       expect(errors, "no console error or unhandled throw").toEqual([]);
     });
   });

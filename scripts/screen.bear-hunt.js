@@ -246,7 +246,7 @@ carny.screens["bear-hunt"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#5a3a1c;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		cv.addEventListener("pointermove", function (e) { if (s) { var p = pt(e); s.ax = p.x; s.ay = p.y; } });
