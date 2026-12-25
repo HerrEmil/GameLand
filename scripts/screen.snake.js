@@ -53,7 +53,8 @@ carny.screens["snake"] = (function () {
 	function placeFood() {
 		// rejection-sample an empty cell
 		for (var tries = 0; tries < 500; tries++) {
-			var f = { x: (Math.random() * cols) | 0, y: (Math.random() * rows) | 0 }, hit = false;
+			var f = { x: (Math.random() * cols) | 0, y: (Math.random() * rows) | 0 },
+				hit = ox + f.x * cell < 134 && oy + f.y * cell + cell > H - 62;   // under the BACK button
 			for (var i = 0; i < s.body.length; i++) { if (eq(s.body[i], f)) { hit = true; break; } }
 			if (!hit) { s.food = f; return; }
 		}
