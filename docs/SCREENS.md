@@ -22,11 +22,13 @@ flowchart LR
 3. Click `#main-menu button[name="<id>"]`. The button's `name` is the screen id.
 4. Every game and `high-scores` has one back button, `#<id> button`, which returns to `main-menu`.
 
+The same path works from the keyboard: Tab to the splash screen's continue button, Tab along the menu, and Tab once inside a game to reach its back button. Enter and Space press the focused button. `scripts/game.js` keeps those two keys away from the games while a button has focus, because the games listen on `document` and would cancel the press. `regression-keyboard-navigation.spec.ts` walks this path for every game on the menu.
+
 ## Screens
 
 | Screen id | Menu label | What it is | Browser test |
 | --- | --- | --- | --- |
-| `splash-screen` | — | Title screen; any click continues | every spec passes through it |
+| `splash-screen` | — | Title screen; any click continues, and so does its continue button | every spec passes through it |
 | `install-screen` | — | "Add to Home Screen" prompt for iOS Safari | none |
 | `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts` |
 | `bear-hunt` | BEAR HUNT | Bear Hunt | none |

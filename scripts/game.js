@@ -71,6 +71,16 @@ carny.game = (function () {
 		document.addEventListener("touchmove", function (event) {
 			event.preventDefault();
 		}, false);
+		// Enter and Space on a focused button belong to the button. The games
+		// listen for keys on document and preventDefault() their game keys,
+		// which cancels the button's click, so keep those two keys from them
+		// while a button has focus. BACK is a game's only control: without
+		// this a keyboard player cannot leave.
+		document.addEventListener("keydown", function (event) {
+			if ((event.key === "Enter" || event.key === " ") && event.target.nodeName === "BUTTON") {
+				event.stopPropagation();
+			}
+		}, true);
 		if (/Android/.test(navigator.userAgent)) {
 			document.documentElement.style.height = "200%";
 			setTimeout(function () {

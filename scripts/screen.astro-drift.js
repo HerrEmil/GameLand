@@ -325,7 +325,7 @@ carny.screens["astro-drift"] = (function () {
 
 	function padBtn(txt, style) {
 		var b = document.createElement("button");
-		b.type = "button"; b.textContent = txt;
+		b.type = "button"; b.textContent = txt; b.tabIndex = -1;
 		b.style.cssText = "position:fixed;z-index:20;width:74px;height:74px;border-radius:50%;border:2px solid rgba(140,220,255,0.5);background:rgba(20,40,70,0.4);color:#cfeaff;font:bold 30px Roboto,sans-serif;touch-action:none;cursor:pointer;user-select:none;" + style;
 		el.appendChild(b);
 		return b;
