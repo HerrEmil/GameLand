@@ -4,6 +4,62 @@ Cross-game self-play bug-hunt. Each run seeds fresh input ranges, plays the
 screen state-machine headless, mines for real defects, and fixes the root cause
 with a regression test.
 
+## 2026-12-25 — FIX: keyboard, stale load, and every open finding re-checked
+
+This run started from the findings already filed here instead of a new fuzz sweep. Each one was
+reproduced on the current code first. Nine fixes, each with a spec that fails before it, and one
+commit that only adds tests.
+Full suite afterwards: **107 passed** (24 spec files, 39.8 s); `npm run size` and
+`npm run lint:css` exit 0.
+
+### Fixed
+
+| Finding | Before | Fix | Spec |
+| --- | --- | --- | --- |
+| **Keyboard** (filed as the keyboard trap) | The splash's "Click to continue" was a span, so no key got past it. In a game, BACK did nothing for Enter in 10 of 13 games and for Space in all 13: 23 of 26 checks failed. | The splash line is a button. The shell stops Enter and Space in the capture phase while a button has focus, so the games never cancel the button's own click. Arrow keys and letters still reach the game. | `regression-keyboard-navigation` |
+| **Stale load** | Pick a game whose script is slow, then pick another: the second opened and the first replaced it when its script arrived. | `showScreen()` numbers its calls; a load that finishes after a newer call does nothing. | `regression-stale-screen-load` |
+| **Tower Stack resize** | Slabs are stored in pixels and stayed put when the window changed. From 1280 to 375 wide the tower was off screen and the next drop always missed. | `size()` maps the tower and the sliding slab to the new play area. | `regression-game4-resize` |
+| **Snake resize** | A resize that changed the column or row count reset the run with nothing saved (1280 to 1240 wide was enough). | A run keeps the grid it started with; a resize only refits the cell size. | `regression-snake-resize` |
+| **Best lags the screen** (filed LOW, throttled writes) | Dash Run, Sky Hopper, Star Blaster and Tetra saved a new best only after it grew by 5, 5, 20 and 100 points. Leaving mid-run saved 4, 4, 15 and 34 points less than the HUD showed. | They save every new best as it happens. | `regression-best-score-saved` |
+| **Best lost on BACK** (new) | Bear Hunt, Block Breaker, Cave Flyer, Tower Stack, Snake and Astro Drift saved only at the end of a run, so BACK mid-run dropped a new best: 12 of the 24 new tests failed. | BACK saves the score first when it beats the saved best. | two tests in each game's `game.<id>` spec |
+| **Phones and small windows** (filed as mobile overflow + viewport meta) | No `width=device-width`: a phone laid the page out 980 px wide and shrank it, so menu buttons were 8 px tall. In a window smaller than 1024 by 748 the board's top or left edge was out of reach. High Scores ran past the board. | The board takes the window's width below 1024 px, the menu becomes a grid of 44 px buttons, High Scores scrolls. A larger window renders as before. | `regression-shell-layout` (17 tests) |
+| **End screens too wide for a phone** (new, exposed by the viewport fix) | At 320 to 375 px wide, "GAME OVER", "CRASHED" and the replay line were cut off at both edges in seven games, and Bear Hunt's time bar covered the last digits of the score. 9 of 9 new tests failed. | Titles and replay lines scale with the window's width; the time bar takes the room the score and the best leave. | `regression-game-text-fits` |
+| **Snake fruit under BACK** (new) | The BACK button covers about 24 of 1400 board cells on a phone and 4 of 1000 at 1280 by 800. A fruit could land there, unseen. | Those cells are never picked for a fruit. | `regression-snake-fruit-hidden` |
+
+**Coverage gap closed.** Bear Hunt, Cave Flyer and Astro Drift now have their own specs
+(`game.bear-hunt`, `game.game3`, `game.astro-drift`): a real-time test and a full run on
+Playwright's clock with a seeded `Math.random`. Breaking the save in the three games made the six
+full-run tests fail.
+
+### Bundle sizes after this run (brotli bytes, limit in brackets)
+
+Core JS 1140 (1500), shell 2025 (2500), CSS 1000 (5000). Games (4500 each): Bear Hunt 3921,
+Block Breaker 3568, Cave Flyer 3442, Tower Stack 3755, Snake 4449, Road Cross 4483, Dash Run 4454,
+Sky Hopper 4400, 2048 4368, Star Blaster 4219, Tetra 4422, Missile Command 4466, Astro Drift 4482.
+Road Cross (17 left) and Astro Drift (18 left) have no room for further fixes without a trim.
+
+### Checked and left as they are
+
+- **Install screen.** iOS Safari outside an installed app still sees only "Add to Home Screen".
+  That is a product choice, not a defect; it needs a decision before anyone changes it.
+- **Canvas reallocated on resize** in every loaded game: no visible effect, and no byte room in
+  several games. Still accurate, still not fixed.
+- **Best lost on tab close.** The six games that save at the end of a run still lose a new best
+  if the tab is closed or reloaded mid-run. BACK is covered; a `pagehide` flush is not.
+- **Focus after BACK** goes to the page, not to the menu button the player came from.
+- **Menu buttons stay 21 px tall** in a window 1024 px or wider on a touch tablet.
+
+### New, not fixed (all LOW)
+
+- **BACK covers the bottom-left of the play area** in a phone-wide window: Block Breaker's paddle
+  slides behind it, Tetra's bottom row is half hidden over three or four columns, Tower Stack's
+  base and Road Cross's start strip run under it. Nothing is lost, but it reads badly. Snake's
+  hidden fruit was the one case where the player could not carry on, and it is fixed above.
+- **Astro Drift's touch pads overlap at 320 px wide** (the turn-right pad and the fire pad share
+  about 28 px). They are clear of each other from about 350 px. No byte room in that file.
+- **The new specs take about 30 s more** in `npm test`; Bear Hunt's 45-second round is the
+  longest single test (13 s).
+
 ## 2026-07-17 — FIX: game2 uninitialized-ball NaN phantom-clear (run seeds `177201`–`177274`)
 
 Five-game playtest sweep (one subagent per game, deep multi-seed fuzz at mobile
