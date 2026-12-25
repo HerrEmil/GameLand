@@ -135,15 +135,22 @@ for (const name of ["iPhone 13", "iPhone 13 landscape", "Pixel 7"]) {
         expect(overlaps(row, back), "BACK does not cover a row").toBe(false);
       }
 
-      // The list is longer than the screen: a touch drag scrolls it, and the
-      // page does not log an error for every move of the finger.
+      // The list is longer than the screen: a finger dragged up it scrolls the
+      // page, and the page does not log an error for every move of the finger.
+      // The finger is sent as touch events, because Chromium's ready-made scroll
+      // gesture sends none on Linux and so scrolls nothing there.
       const errors: string[] = [];
       page.on("console", (m) => {
         if (m.type() === "error") errors.push(m.text());
       });
       const cdp = await page.context().newCDPSession(page);
-      await cdp.send("Input.synthesizeScrollGesture", { x: win.width / 2, y: win.height / 2, yDistance: -200, gestureSourceType: "touch" });
-      expect(await page.evaluate(() => window.scrollY), "a touch drag scrolls the list").toBeGreaterThan(0);
+      const x = win.width / 2, from = win.height * 0.75;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: from - i * 20 }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect.poll(() => page.evaluate(() => window.scrollY), { message: "a touch drag scrolls the list" }).toBeGreaterThan(0);
       expect(errors, "no console errors while dragging").toEqual([]);
       await page.locator("#high-scores .hs-back").tap();
       await expect(page.locator("#main-menu")).toHaveClass(/active/);
