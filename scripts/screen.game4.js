@@ -214,9 +214,18 @@ carny.screens["game4"] = (function () {
 	}
 
 	function size() {
+		var m = margin, pw = W - 2 * m;                      // play area before the resize
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		if (s) { metrics(); }
+		if (s) {
+			metrics();
+			// Slabs are stored in pixels, so carry the tower and the sliding slab
+			// over to the new play area. Without this a narrower window or a
+			// turned phone leaves the tower off screen and out of the slab's reach.
+			var k = (W - 2 * margin) / pw;
+			s.blocks.concat(s.mv || []).forEach(function (b) { b.x = margin + (b.x - m) * k; b.w *= k; });
+			s.mvSpeed = speed(s.blocks.length);
+		}
 	}
 	function setup() {
 		el = document.getElementById("game4");
