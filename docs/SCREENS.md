@@ -24,13 +24,19 @@ flowchart LR
 
 The same path works from the keyboard: Tab to the splash screen's continue button, Tab along the menu, and Tab once inside a game to reach its back button. Enter and Space press the focused button. `scripts/game.js` keeps those two keys away from the games while a button has focus, because the games listen on `document` and would cancel the press. `regression-keyboard-navigation.spec.ts` walks this path for every game on the menu.
 
+## Window sizes
+
+The splash screen, the menu and High Scores are drawn on a board of 1024 by 748 px, centred in the window. In a window narrower than 1024 px the board takes the window's width instead: the menu becomes a grid of buttons at least 44 px tall, and High Scores puts its back button above the list. A screen taller than the window scrolls with the page. Games ignore the board and fill the window.
+
+The page sets `width=device-width`, so a phone lays it out at its own width. A small desktop window is not a phone: it ignores that setting, so `regression-shell-layout.spec.ts` emulates real phones (`isMobile`) as well as small and large desktop windows.
+
 ## Screens
 
 | Screen id | Menu label | What it is | Browser test |
 | --- | --- | --- | --- |
 | `splash-screen` | — | Title screen; any click continues, and so does its continue button | every spec passes through it |
 | `install-screen` | — | "Add to Home Screen" prompt for iOS Safari | none |
-| `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts` |
+| `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts`, `regression-shell-layout.spec.ts` |
 | `bear-hunt` | BEAR HUNT | Bear Hunt | none |
 | `game2` | BLOCK BREAKER | Paddle-and-ball brick game | `game.game2.spec.ts` |
 | `game3` | CAVE FLYER | Hold-to-thrust jetpack through cave gaps | none |
@@ -44,7 +50,7 @@ The same path works from the keyboard: Tab to the splash screen's continue butto
 | `tetra` | TETRA | Tetra | `game.tetra.spec.ts` |
 | `missile-command` | MISSILE COMMAND | Missile Command | `game.missile-command.spec.ts` |
 | `astro-drift` | ASTRO DRIFT | Astro Drift | none |
-| `high-scores` | HIGH SCORES | Best score per game, read from `localStorage` (`gameland.hi.<id>`) | none |
+| `high-scores` | HIGH SCORES | Best score per game, read from `localStorage` (`gameland.hi.<id>`) | `regression-shell-layout.spec.ts`, `regression-best-score-saved.spec.ts` |
 | `help-screen` | HELP (disabled) | Empty placeholder; the button is disabled | — |
 | `settings-screen` | SETTINGS (disabled) | Empty placeholder; the button is disabled | — |
 

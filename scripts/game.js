@@ -68,9 +68,6 @@ carny.game = (function () {
 	}
 
 	function setup() {
-		document.addEventListener("touchmove", function (event) {
-			event.preventDefault();
-		}, false);
 		// Enter and Space on a focused button belong to the button. The games
 		// listen for keys on document and preventDefault() their game keys,
 		// which cancels the button's click, so keep those two keys from them
@@ -81,12 +78,6 @@ carny.game = (function () {
 				event.stopPropagation();
 			}
 		}, true);
-		if (/Android/.test(navigator.userAgent)) {
-			document.documentElement.style.height = "200%";
-			setTimeout(function () {
-				window.scrollTo(0, 1);
-			}, 0);
-		}
 	}
 
 	return {

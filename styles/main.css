@@ -14,13 +14,14 @@ body {
 #game {
 	position: absolute;
 
-	/* For screens bigger than iPad */
-	left: 50%;
-	margin-left: -512px;
-	top: 50%;
-	margin-top: -384px;
+	/* Centred in a window bigger than the board. In a smaller one it starts
+	   in the corner: a negative offset is out of reach of scrolling. */
+	left: max(0px, 50% - 512px);
+	top: max(0px, 50% - 384px);
 	width: 1024px;
-	height: 748px;
+
+	/* A long screen, such as many high scores, makes the board taller. */
+	min-height: 748px;
 
 	/* Font and color temporary */
 	font-family: Roboto, sans-serif;
@@ -32,11 +33,8 @@ body {
 
 /* All screens hidden by default */
 #game .screen {
-	position: absolute;
-	width: 100%;
-	height: 100%;
+	min-height: 748px;
 	display: none;
-	z-index: 10;
 }
 
 /* Active class to display current screen */
@@ -53,7 +51,7 @@ body {
 #splash-screen .continue {
 	cursor: pointer;
 	font: inherit;
-	font-size: 70px;
+	font-size: min(70px, 10vw);
 	color: inherit;
 	background: none;
 	border: 0;
@@ -67,4 +65,49 @@ body {
 #main-menu {
 	background-image: url("../images/main-menu.jpg");
 	background-image: image-set(url("../images/main-menu.webp") type("image/webp"), url("../images/main-menu.jpg") type("image/jpeg"));
+}
+
+/* Narrower than the board (phones, small windows): the board takes the
+   window's width and the menu becomes a grid of finger-sized buttons. */
+
+/* stylelint-disable-next-line media-feature-range-notation -- Safari before 16.4 does not read the range form */
+@media (max-width: 1023px) {
+	#game {
+		top: 0;
+		width: 100%;
+		min-height: 0;
+	}
+
+	#game .screen {
+		min-height: 100vh;
+		min-height: 100svh;
+	}
+
+	.logo {
+		max-width: 100%;
+		max-height: 40vh;
+	}
+
+	#main-menu {
+		box-sizing: border-box;
+		padding: 12px;
+		background-repeat: no-repeat;
+		background-size: 100% auto;
+	}
+
+	#games-menu,
+	#main-menu div {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		gap: 8px;
+		margin: 8px 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	#main-menu button {
+		width: 100%;
+		min-height: 44px;
+		font: inherit;
+	}
 }

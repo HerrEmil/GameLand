@@ -56,17 +56,23 @@ carny.screens["high-scores"] = (function () {
 
 		var style = document.createElement("style");
 		style.textContent =
+			// A column, so BACK sits under the list: at the board's corner when
+			// the list is short, and stuck to the window's edge when it is long.
+			"#game #high-scores.active{display:flex;flex-direction:column}" +
 			"#high-scores{color:#3a2c15;text-align:center;font-family:Roboto,sans-serif}" +
-			"#high-scores h1{font-size:56px;margin:48px 0 8px;letter-spacing:2px}" +
-			"#high-scores .hs-list{list-style:none;padding:0;max-width:520px;margin:24px auto}" +
+			"#high-scores h1{font-size:min(56px,12vw);margin:48px 0 8px;letter-spacing:2px}" +
+			"#high-scores .hs-list{list-style:none;padding:0;width:100%;max-width:520px;margin:16px auto 24px}" +
 			"#high-scores .hs-list li{display:flex;justify-content:space-between;" +
-			"align-items:baseline;font-size:30px;padding:12px 24px;border-bottom:2px solid rgba(90,58,28,.18)}" +
+			"align-items:baseline;font-size:min(30px,6vw);padding:12px 24px;border-bottom:2px solid rgba(90,58,28,.18)}" +
 			"#high-scores .hs-rank{color:#a07b3c;font-weight:bold;width:48px;text-align:left}" +
 			"#high-scores .hs-name{flex:1;text-align:left}" +
 			"#high-scores .hs-score{font-weight:bold;font-variant-numeric:tabular-nums}" +
-			"#high-scores .hs-empty{font-size:26px;margin-top:64px;color:#7a6a4a}" +
-			"#high-scores .hs-back{position:absolute;left:14px;bottom:14px;font:bold 20px Roboto,sans-serif;" +
-			"color:#fff;background:#5a3a1c;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}";
+			"#high-scores .hs-empty{font-size:26px;margin-top:56px;color:#7a6a4a}" +
+			"#high-scores .hs-back{position:sticky;bottom:14px;align-self:flex-start;margin:auto 0 14px 14px;font:bold 20px Roboto,sans-serif;" +
+			"color:#fff;background:#5a3a1c;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}" +
+			// Too narrow for BACK to sit beside the list: it goes on top instead.
+			"@media(max-width:779px){#high-scores .hs-back{order:-1;position:static;margin:14px 0 0 14px}" +
+			"#high-scores h1{margin-top:16px}}";
 		el.appendChild(style);
 
 		var h1 = document.createElement("h1");
