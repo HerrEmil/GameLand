@@ -37,9 +37,9 @@ The page sets `width=device-width`, so a phone lays it out at its own width. A s
 | `splash-screen` | — | Title screen; any click continues, and so does its continue button | every spec passes through it |
 | `install-screen` | — | "Add to Home Screen" prompt for iOS Safari | none |
 | `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts`, `regression-shell-layout.spec.ts` |
-| `bear-hunt` | BEAR HUNT | Bear Hunt | none |
+| `bear-hunt` | BEAR HUNT | Bear Hunt | `game.bear-hunt.spec.ts` |
 | `game2` | BLOCK BREAKER | Paddle-and-ball brick game | `game.game2.spec.ts` |
-| `game3` | CAVE FLYER | Hold-to-thrust jetpack through cave gaps | none |
+| `game3` | CAVE FLYER | Hold-to-thrust jetpack through cave gaps | `game.game3.spec.ts` |
 | `game4` | TOWER STACK | One-button slab stacker | `game.game4.spec.ts` |
 | `snake` | SNAKE | Snake | `game.snake.spec.ts` |
 | `road-cross` | ROAD CROSS | Road Cross | `game.road-cross.spec.ts` |
@@ -49,7 +49,7 @@ The page sets `width=device-width`, so a phone lays it out at its own width. A s
 | `star-blaster` | STAR BLASTER | Star Blaster | `game.star-blaster.spec.ts` |
 | `tetra` | TETRA | Tetra | `game.tetra.spec.ts` |
 | `missile-command` | MISSILE COMMAND | Missile Command | `game.missile-command.spec.ts` |
-| `astro-drift` | ASTRO DRIFT | Astro Drift | none |
+| `astro-drift` | ASTRO DRIFT | Astro Drift | `game.astro-drift.spec.ts` |
 | `high-scores` | HIGH SCORES | Best score per game, read from `localStorage` (`gameland.hi.<id>`) | `regression-shell-layout.spec.ts`, `regression-best-score-saved.spec.ts` |
 | `help-screen` | HELP (disabled) | Empty placeholder; the button is disabled | — |
 | `settings-screen` | SETTINGS (disabled) | Empty placeholder; the button is disabled | — |
