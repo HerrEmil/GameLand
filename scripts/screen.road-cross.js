@@ -87,7 +87,7 @@ carny.screens["road-cross"] = (function () {
 	}
 
 	function bankScore() {
-		var prog = s.cross * (R - 1) + s.curMax;
+		var prog = s.cross * 2 * (R - 1) + s.curMax;
 		if (prog > s.score) {
 			s.score = prog;
 			if (prog > s.best) { s.best = prog; saveHi(prog); }
@@ -115,9 +115,8 @@ carny.screens["road-cross"] = (function () {
 		s.col = nc; s.row = nr; sfxHop();
 		if (nr > s.curMax) { s.curMax = nr; bankScore(); }
 		if (nr === R - 1) {                                   // reached the far bank
-			s.cross++; s.curMax = R - 1; bankScore(); flash = 10; sfxCross();
+			s.cross++; respawn(); bankScore(); flash = 10; sfxCross();
 			s.spd = Math.min(2.6, 1 + s.cross * 0.12);        // traffic ramps up per crossing
-			respawn();
 		}
 	}
 
