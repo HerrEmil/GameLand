@@ -279,6 +279,7 @@ carny.screens["sky-hopper"] = (function () {
 	function size() {
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
+		if (s && !s.started) { reset(); }
 	}
 	function setup() {
 		el = document.getElementById("sky-hopper");
