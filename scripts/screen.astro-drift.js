@@ -299,7 +299,7 @@ carny.screens["astro-drift"] = (function () {
 		var k = e.key, w = KMAP[k.length === 1 ? k.toLowerCase() : k];
 		if (!w && k !== "Enter") { return; }
 		unlockAudio(); e.preventDefault();
-		if (s.over) { if (w === "fire" || k === "Enter") { reset(); } return; }
+		if (s.over) { if (!e.repeat && (w === "fire" || k === "Enter")) { reset(); } return; }
 		start();
 		if (w) { if (w === "th" && !keys.th) { sfxThrust(); } keys[w] = true; }
 	}

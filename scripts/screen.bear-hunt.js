@@ -229,7 +229,7 @@ carny.screens["bear-hunt"] = (function () {
 		else if (e.key === "ArrowRight") { s.ax += step; }
 		else if (e.key === "ArrowUp") { s.ay -= step; }
 		else if (e.key === "ArrowDown") { s.ay += step; }
-		else if (e.key === " " || e.key === "Spacebar") { unlockAudio(); fire(s.ax, s.ay); e.preventDefault(); return; }
+		else if (e.key === " " || e.key === "Spacebar") { if (!s.over || !e.repeat) { unlockAudio(); fire(s.ax, s.ay); } e.preventDefault(); return; }
 		else { return; }
 		s.ax = Math.max(0, Math.min(W, s.ax)); s.ay = Math.max(0, Math.min(H, s.ay));
 		e.preventDefault();

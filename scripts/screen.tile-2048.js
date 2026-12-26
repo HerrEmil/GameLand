@@ -144,7 +144,7 @@ carny.screens["tile-2048"] = (function () {
 		var restart = k === " " || k === "Spacebar" || k === "Enter";
 		if (dir < 0 && !restart) { return; }
 		e.preventDefault(); unlockAudio();
-		if (s.over) { if (dir >= 0 || restart) { reset(); } return; }
+		if (s.over) { if (!e.repeat) { reset(); } return; }
 		if (dir >= 0) { doMove(dir); }
 	}
 	function onDown(e) {

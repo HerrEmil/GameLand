@@ -239,7 +239,7 @@ carny.screens["snake"] = (function () {
 		raf = requestAnimationFrame(frame);
 	}
 
-	function restartIfOver() { if (s && s.over) { reset(); return true; } return false; }
+	function restartIfOver(e) { if (s && s.over) { if (!e.repeat) { reset(); } return true; } return false; }
 
 	// ---- input ----
 	var KEYS = {
@@ -249,10 +249,10 @@ carny.screens["snake"] = (function () {
 	function onKey(e) {
 		if (!active() || !s) { return; }
 		var k = e.key, v = KEYS[k.length === 1 ? k.toLowerCase() : k];
-		if (v) { unlockAudio(); if (!restartIfOver()) { turn(v[0], v[1]); } e.preventDefault(); return; }
+		if (v) { unlockAudio(); if (!restartIfOver(e)) { turn(v[0], v[1]); } e.preventDefault(); return; }
 		if (k === " " || k === "Spacebar" || k === "Enter") {
 			unlockAudio();
-			if (!restartIfOver() && !s.started) { turn(1, 0); }
+			if (!restartIfOver(e) && !s.started) { turn(1, 0); }
 			e.preventDefault();
 		}
 	}
@@ -261,7 +261,7 @@ carny.screens["snake"] = (function () {
 	function onDown(e) {
 		if (!s) { return; }
 		unlockAudio();
-		if (restartIfOver()) { return; }
+		if (restartIfOver(e)) { return; }
 		swiping = true; tsx = e.clientX; tsy = e.clientY;
 	}
 	function onUp(e) {
