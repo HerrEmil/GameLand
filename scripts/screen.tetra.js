@@ -114,7 +114,7 @@ carny.screens["tetra"] = (function () {
 		}
 		cleared = full.length;
 		if (!cleared) { return; }
-		for (r = 0; r < cleared; r++) { s.grid.splice(full[r] - r, 1); }
+		for (r = 0; r < cleared; r++) { s.grid.splice(full[r], 1); }
 		for (r = 0; r < cleared; r++) { s.grid.unshift(new Array(COLS).fill(0)); }
 		s.lines += cleared;
 		bump(LINE[cleared] * (s.level + 1));
