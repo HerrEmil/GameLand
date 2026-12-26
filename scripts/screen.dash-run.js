@@ -77,7 +77,7 @@ carny.screens["dash-run"] = (function () {
 	}
 
 	function bump() {
-		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
+		if (s.score > s.best) { s.best = s.score; s.nb = 1; saveHi(s.best); }
 	}
 	function hit() {
 		if (s.over) { return; }
@@ -238,7 +238,7 @@ carny.screens["dash-run"] = (function () {
 		c.fillText("▲/Space jump · ▼ duck · tap jump, hold low to duck", W / 2, H * 0.4 + 40);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(12,14,20,0.78)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = "bold " + Math.min(66, W / 6) + "px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);

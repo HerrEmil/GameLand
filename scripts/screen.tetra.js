@@ -126,7 +126,7 @@ carny.screens["tetra"] = (function () {
 
 	function bump(n) {
 		s.score += n;
-		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
+		if (s.score > s.best) { s.best = s.score; s.nb = 1; saveHi(s.best); }
 	}
 
 	function move(dx) {
@@ -299,7 +299,7 @@ carny.screens["tetra"] = (function () {
 		c.fillText("LVL " + s.level + "   LINES " + s.lines, s.bx + s.bw, s.by - 8);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(6,8,20,0.82)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = fnt("bold ", Math.min(58, W / 9)); c.fillText("GAME OVER", cx, H * 0.36);

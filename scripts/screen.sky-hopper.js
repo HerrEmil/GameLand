@@ -85,7 +85,7 @@ carny.screens["sky-hopper"] = (function () {
 	}
 
 	function bump() {
-		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
+		if (s.score > s.best) { s.best = s.score; s.nb = 1; saveHi(s.best); }
 	}
 	function die() {
 		if (s.over) { return; }
@@ -239,7 +239,7 @@ carny.screens["sky-hopper"] = (function () {
 		c.fillText("Tap / press to start", W / 2, H * 0.3 + 70);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(10,12,22,0.78)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = "bold " + Math.min(62, W / 6) + "px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);

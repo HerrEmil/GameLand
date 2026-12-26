@@ -94,7 +94,7 @@ carny.screens["missile-command"] = (function () {
 	}
 	function bump(n) {
 		s.score += n;
-		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
+		if (s.score > s.best) { s.best = s.score; s.nb = 1; saveHi(s.best); }
 	}
 
 	function keyDir(k) {
@@ -315,7 +315,7 @@ carny.screens["missile-command"] = (function () {
 		c.fillText("Tap warheads · arrows + Space also fire", W / 2, H * 0.34 + 44);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(4,2,14,0.82)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = fnt("bold ", Math.min(60, W / 9)); c.fillText("GAME OVER", cx, H * 0.36);

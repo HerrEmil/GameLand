@@ -90,7 +90,7 @@ carny.screens["road-cross"] = (function () {
 		var prog = s.cross * 2 * (R - 1) + s.curMax;
 		if (prog > s.score) {
 			s.score = prog;
-			if (prog > s.best) { s.best = prog; saveHi(prog); }
+			if (prog > s.best) { s.best = prog; s.nb = 1; saveHi(prog); }
 		}
 	}
 
@@ -232,7 +232,7 @@ carny.screens["road-cross"] = (function () {
 		c.fillText("Arrows / WASD / swipe · tap to hop", W / 2, H * 0.42 + 40);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(10,20,10,0.78)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = "bold " + Math.min(68, W / 6) + "px Roboto, sans-serif"; c.fillText("GAME OVER", cx, H * 0.34);

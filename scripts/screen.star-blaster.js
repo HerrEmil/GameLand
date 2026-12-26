@@ -71,7 +71,7 @@ carny.screens["star-blaster"] = (function () {
 
 	function bump(n) {
 		s.score += n;
-		if (s.score > s.best) { s.best = s.score; saveHi(s.best); }
+		if (s.score > s.best) { s.best = s.score; s.nb = 1; saveHi(s.best); }
 	}
 	function start() { if (!s.started) { s.started = true; s.fireT = 0.15; } }
 
@@ -269,7 +269,7 @@ carny.screens["star-blaster"] = (function () {
 		c.fillText("Tap / press to launch · ←/→ or drag to steer", W / 2, H * 0.6 + 42);
 	}
 	function over() {
-		var cx = W / 2, nb = s.score > 0 && s.score >= s.best;
+		var cx = W / 2, nb = s.nb;
 		c.fillStyle = "rgba(6,8,20,0.8)"; c.fillRect(0, 0, W, H);
 		c.textAlign = "center"; c.textBaseline = "middle";
 		c.fillStyle = "#ff9f9f"; c.font = fnt("bold ", Math.min(60, W / 9)); c.fillText("GAME OVER", cx, H * 0.36);
