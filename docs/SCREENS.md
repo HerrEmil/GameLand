@@ -60,7 +60,7 @@ Three ids do not match their names: `game2` is Block Breaker, `game3` is Cave Fl
 
 ## Best scores
 
-Each game keeps its best in `localStorage` under `gameland.hi.<id>`, and High Scores reads it from there. Dash Run, Sky Hopper, Star Blaster, Tetra, Missile Command, Road Cross and 2048 save a new best the moment it is set. Bear Hunt, Block Breaker, Cave Flyer, Tower Stack, Snake and Astro Drift save it when the run ends or when the player leaves with BACK. In those six, closing the tab or reloading in the middle of a run still loses that run's best.
+Each game saves a new best in `localStorage` under `gameland.hi.<id>` as soon as the player earns it. High Scores reads it from there, including after a mid-run reload.
 
 ## Evidence
 

@@ -85,7 +85,7 @@ carny.screens["astro-drift"] = (function () {
 	}
 
 	function addScore(v) {
-		s.score += v;
+		s.score += v; game.updateBest(s, HI);
 		if (s.score >= s.nextExtra) { s.lives++; s.nextExtra += EXTRA; sfxCheer(); }
 	}
 
@@ -107,9 +107,8 @@ carny.screens["astro-drift"] = (function () {
 		s.ship.x = W / 2; s.ship.y = H / 2; s.ship.vx = s.ship.vy = 0; s.ship.ang = -Math.PI / 2;
 		sfxHit();
 		if (s.lives <= 0) {
-			s.over = true;
-			s.record = s.score > s.best;
-			if (s.record) { s.best = s.score; try { localStorage.setItem(HI, s.score); } catch (e) {} sfxCheer(); }
+			s.over = true; s.bul = [];
+			if (s.record) { sfxCheer(); }
 		}
 	}
 
@@ -349,7 +348,7 @@ carny.screens["astro-drift"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;top:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#14263f;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		hold(padBtn("◄", "left:14px;bottom:16px"), "rl");

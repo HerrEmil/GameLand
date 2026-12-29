@@ -73,8 +73,6 @@ carny.screens["game3"] = (function () {
 	function crash() {
 		if (s.over) { return; }
 		s.over = true; shake = 16; s.thrust = false; sfxCrash();
-		s.record = s.score > s.best;
-		if (s.record) { s.best = s.score; try { localStorage.setItem(HI, s.score); } catch (e) {} }
 	}
 
 	function circRect(cx, cy, r, rx, ry, rw, rh) {
@@ -105,7 +103,7 @@ carny.screens["game3"] = (function () {
 		for (var i = 0; i < s.walls.length; i++) {
 			var w = s.walls[i];
 			w.x -= sp * dt;
-			if (!w.scored && w.x + s.ww < s.px) { w.scored = true; s.score++; sfxPass(); }
+			if (!w.scored && w.x + s.ww < s.px) { w.scored = true; s.score++; game.updateBest(s, HI); sfxPass(); }
 		}
 		while (s.walls.length && s.walls[0].x + s.ww < -10) { s.walls.shift(); }
 		if (!s.walls.length || (W - s.walls[s.walls.length - 1].x) >= spacing()) { spawn(); }
@@ -234,7 +232,7 @@ carny.screens["game3"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#204a3a;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		cv.addEventListener("pointerdown", function (e) { e.preventDefault(); thrustOn(); });

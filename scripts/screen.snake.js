@@ -97,8 +97,7 @@ carny.screens["snake"] = (function () {
 
 	function gameOver() {
 		s.over = true; sfxCrash();
-		s.record = s.score > s.best;
-		if (s.record) { s.best = s.score; try { localStorage.setItem(HI, s.score); } catch (e) {} sfxBest(); }
+		if (s.record) { sfxBest(); }
 	}
 
 	function step() {
@@ -111,7 +110,7 @@ carny.screens["snake"] = (function () {
 		s.prev = copyBody();
 		s.body.unshift(nh);
 		if (eating) {
-			s.score++; s.flash = 0.5;
+			s.score++; game.updateBest(s, HI); s.flash = 0.5;
 			var fc = cellCenter(s.food.x, s.food.y);
 			burst(fc.x, fc.y); sfxEat(s.body.length); placeFood();
 		} else {
@@ -287,7 +286,7 @@ carny.screens["snake"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#16351f;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		cv.addEventListener("pointerdown", function (e) { e.preventDefault(); onDown(e); });

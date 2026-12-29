@@ -67,6 +67,13 @@ carny.game = (function () {
 		});
 	}
 
+	function updateBest(state, key) {
+		if (state.score <= state.best) { return; }
+		state.best = state.score;
+		state.record = true;
+		try { localStorage.setItem(key, state.best); } catch (e) { /* storage may be unavailable */ }
+	}
+
 	function setup() {
 		// Enter and Space on a focused button belong to the button. The games
 		// listen for keys on document and preventDefault() their game keys,
@@ -82,6 +89,7 @@ carny.game = (function () {
 
 	return {
 		setup: setup,
+		updateBest: updateBest,
 		loadScreen: loadScreen,
 		showScreen: showScreen
 	};

@@ -9,8 +9,8 @@ import { test, expect, type Page } from "@playwright/test";
 // step: the game showed BEST 17 and High Scores later said 15.
 //
 // Fix: these four save every new best as it happens, as Missile Command, Road
-// Cross and 2048 already did. The other six games save at the end of a run, and
-// when the player leaves with BACK; their own specs test that.
+// Cross and 2048 already did. The other six games check the saved score mid-run
+// in their own specs.
 //
 // The checks read what the player sees. Every frame the HUD draws "BEST n";
 // a fillText sentinel compares that number with what is in storage at that

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { hud, texts, watchHud } from "./hud";
 
 // Snake (screen id `snake`) — smoke/playtest. Boots the shell, opens the game
 // from the menu, and exercises the canvas render + rAF loop + directional input
@@ -50,35 +51,13 @@ async function startRun(page: Page, touch: boolean): Promise<void> {
 }
 
 // Open the game on a paused test clock, with `best` already saved if it is given.
-// A fillText sentinel keeps the text of the last frame; Math.random is seeded.
 async function openOnClock(page: Page, best?: number): Promise<void> {
   await page.clock.install({ time: 0 });
-  await page.addInitScript(([key, saved]) => {
-    if (saved) { localStorage.setItem(key, saved); }
-    let seed = 20260717;
-    Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    const w = window as any;
-    w.__texts = [];
-    const raf = w.requestAnimationFrame.bind(w);
-    w.requestAnimationFrame = (cb: FrameRequestCallback) => raf((ts: number) => { w.__texts = []; cb(ts); });
-    const original = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, text: string, ...rest: [number, number, number?]) {
-      w.__texts.push(String(text));
-      return original.call(this, text, ...rest);
-    };
-  }, [HI_KEY, best === undefined ? "" : String(best)]);
+  await watchHud(page, HI_KEY, best);
   await page.clock.pauseAt(60_000);
   await openSnake(page);
   await page.clock.runFor(100);
   expect(await hud(page, "BEST")).toBe(best ?? 0);
-}
-
-const texts = (page: Page) => page.evaluate(() => (window as any).__texts as string[]);
-
-async function hud(page: Page, label: "LENGTH" | "BEST"): Promise<number> {
-  const text = (await texts(page)).find((t) => t.startsWith(`${label} `));
-  expect(text, `the HUD shows ${label}`).toBeDefined();
-  return Number(text!.slice(label.length + 1));
 }
 
 // Score, then leave with BACK while the run is still on. Returns the score the HUD showed.
@@ -87,6 +66,8 @@ async function scoreAndLeave(page: Page, touch: boolean): Promise<number> {
   let score = 0;
   for (let i = 0; i < 60 && score === 0; i++) { await page.clock.runFor(50); score = await hud(page, "LENGTH"); }
   expect(score, "the run scored").toBeGreaterThan(0);
+  expect(await readHi(page), "the score is already saved before BACK").toBeGreaterThanOrEqual(score);
+  expect(await hud(page, "BEST"), "the HUD includes this run").toBeGreaterThanOrEqual(score);
   expect(await texts(page), "the run is still on").not.toContain("GAME OVER");
   await page.locator("#snake button").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
@@ -106,6 +87,7 @@ for (const vp of [
     page.on("response", (r) => { if (r.status() >= 400 && isScreenScript(r.url())) script404s.push(`${r.status()} ${r.url()}`); });
 
     await page.setViewportSize({ width: vp.width, height: vp.height });
+    await watchHud(page, HI_KEY);
     await openSnake(page);
 
     // Canvas is created lazily by run(); it must exist and fill the viewport.
@@ -117,16 +99,11 @@ for (const vp of [
     expect(box!.height).toBeGreaterThan(vp.height - 2);
 
     // Steering right starts the run moving right; the snake then slides on its
-    // own, eats the dead-ahead fruit (score -> 1) and finally hits the right
-    // wall, which writes the best length to localStorage. Poll until it lands
-    // (generous budget so a low-fps CI runner still finishes the crossing).
+    // own and saves the best length as soon as it eats the fruit ahead.
     await startRun(page, vp.touch);
-    let hi = 0;
-    for (let i = 0; i < 120 && hi === 0; i++) {
-      await page.waitForTimeout(100);
-      hi = await readHi(page);
-    }
-    expect(hi, "a finished run scored and persisted a positive length").toBeGreaterThan(0);
+    await expect.poll(() => texts(page), { timeout: 12_000 }).toContain("GAME OVER");
+    const hi = await readHi(page);
+    expect(hi, "the run scored and persisted a positive length").toBeGreaterThan(0);
 
     // Canvas must be actively rendering (non-blank frame).
     const nonBlank = await page.evaluate(() => {

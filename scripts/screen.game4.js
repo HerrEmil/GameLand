@@ -80,8 +80,6 @@ carny.screens["game4"] = (function () {
 	function crash() {
 		if (s.over) { return; }
 		s.over = true; s.mv = null; s.combo = 0; sfxCrash();
-		s.record = s.score > s.best;
-		if (s.record) { s.best = s.score; try { localStorage.setItem(HI, s.score); } catch (e) {} }
 	}
 
 	function drop() {
@@ -99,7 +97,7 @@ carny.screens["game4"] = (function () {
 			s.combo = 0; sfxPlace();
 		}
 		s.blocks.push({ x: nx, w: nw });
-		s.score++;
+		s.score++; game.updateBest(s, HI);
 		newSlab();
 	}
 
@@ -237,7 +235,7 @@ carny.screens["game4"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#2a356b;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		cv.addEventListener("pointerdown", function (e) { e.preventDefault(); action(); });

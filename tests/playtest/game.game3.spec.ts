@@ -145,6 +145,8 @@ async function scoreAndLeave(page: Page, touch: boolean): Promise<number> {
   const f = await fly(page, touch, 1);
   const score = hud(f, "SCORE");
   expect(score, "the run scored").toBeGreaterThan(0);
+  expect(Number(await stored(page)), "the score is already saved before BACK").toBeGreaterThanOrEqual(score);
+  expect(hud(f, "BEST"), "the HUD includes this run").toBeGreaterThanOrEqual(score);
   expect(f.texts, "the run is still on").not.toContain("CRASHED");
   await back(page).click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);

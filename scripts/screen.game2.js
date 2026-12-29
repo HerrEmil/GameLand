@@ -92,8 +92,7 @@ carny.screens["game2"] = (function () {
 	function loseLife() {
 		s.lives--; sfxLife();
 		if (s.lives <= 0) {
-			s.over = true; s.record = s.score > s.best;
-			if (s.record) { s.best = s.score; try { localStorage.setItem(HI, s.score); } catch (e) {} }
+			s.over = true;
 		} else { stick(); }
 	}
 
@@ -115,7 +114,7 @@ carny.screens["game2"] = (function () {
 				ny = Math.max(b.y, Math.min(s.by, b.y + s.bh)),
 				dx = s.bx - nx, dy = s.by - ny;
 			if (dx * dx + dy * dy > s.r * s.r) { continue; }
-			b.alive = false; s.alive--; s.score += b.pts;
+			b.alive = false; s.alive--; s.score += b.pts; game.updateBest(s, HI);
 			sfxBrick(b.row);
 			// Bounce off the nearest face (shallower overlap axis); one brick per step.
 			if (Math.abs(dx) > Math.abs(dy)) { s.vx = (dx > 0 ? 1 : -1) * Math.abs(s.vx || 1); }
@@ -244,7 +243,7 @@ carny.screens["game2"] = (function () {
 		var back = document.createElement("button");
 		back.type = "button"; back.textContent = "← BACK";
 		back.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:20;font:bold 20px Roboto,sans-serif;color:#fff;background:#2b3566;border:0;border-radius:8px;padding:10px 20px;cursor:pointer";
-		back.addEventListener("click", function () { if (s.score > s.best) { try { localStorage.setItem(HI, s.score); } catch (e) {} } game.showScreen("main-menu"); });
+		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
 		cv.addEventListener("pointermove", function (e) {
