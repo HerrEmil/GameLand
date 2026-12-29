@@ -67,8 +67,6 @@ async function open(page: Page, id: string): Promise<void> {
   await page.addInitScript(installSentinels);
   await page.clock.pauseAt(60_000);
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
   await page.evaluate(() => Promise.all([document.fonts.load("26px Roboto"), document.fonts.load("bold 72px Roboto")]));
   await page.locator(`#main-menu button[name="${id}"]`).click();

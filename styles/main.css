@@ -22,8 +22,6 @@ body {
 
 	/* A long screen, such as many high scores, makes the board taller. */
 	min-height: 748px;
-
-	/* Font and color temporary */
 	font-family: Roboto, sans-serif;
 	color: rgb(77 58 28);
 	background-color: rgb(240 235 213);
@@ -42,33 +40,72 @@ body {
 	display: block;
 }
 
-#splash-screen {
+#game #main-menu.active {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(8px, 3vh - 2px, 24px);
+	box-sizing: border-box;
+	padding: 12px;
 	text-align: center;
 }
 
-/* A real button, so the keyboard can continue too. It keeps the look of the
-   plain text it replaced. */
-#splash-screen .continue {
-	cursor: pointer;
-	font: inherit;
-	font-size: min(70px, 10vw);
-	color: inherit;
-	background: none;
-	border: 0;
+#main-menu h1,
+#main-menu p {
+	width: 100%;
+	margin: 0;
+}
+
+.logo {
+	display: block;
+	width: min(100%, 50vh, 520px);
+	height: auto;
+	margin: auto;
+	mix-blend-mode: multiply;
+}
+
+#games-menu {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	width: min(100%, 780px);
+	margin: 0;
 	padding: 0;
+	list-style: none;
 }
 
-#install-screen {
-	text-align: center;
+#games-menu li {
+	flex: 1 1 136px;
+	max-width: 180px;
 }
 
-#main-menu {
-	background-image: url("../images/main-menu.jpg");
-	background-image: image-set(url("../images/main-menu.webp") type("image/webp"), url("../images/main-menu.jpg") type("image/jpeg"));
+#main-menu button {
+	min-height: 44px;
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+	border: 1px solid #5a3a1c;
+	border-radius: 8px;
+	background: #5a3a1c;
+	color: white;
+	padding: 2px 16px;
 }
 
-/* Narrower than the board (phones, small windows): the board takes the
-   window's width and the menu becomes a grid of finger-sized buttons. */
+#games-menu button {
+	width: 100%;
+	background: #fffdf6;
+	color: inherit;
+	padding: 2px;
+}
+
+#main-menu button:is(:hover, :focus-visible) {
+	outline: 2px solid #5a3a1c;
+	outline-offset: 2px;
+}
+
+/* Narrower than the board (phones, small windows): the board takes the window's width. */
 
 /* stylelint-disable-next-line media-feature-range-notation -- Safari before 16.4 does not read the range form */
 @media (max-width: 1023px) {
@@ -81,33 +118,5 @@ body {
 	#game .screen {
 		min-height: 100vh;
 		min-height: 100svh;
-	}
-
-	.logo {
-		max-width: 100%;
-		max-height: 40vh;
-	}
-
-	#main-menu {
-		box-sizing: border-box;
-		padding: 12px;
-		background-repeat: no-repeat;
-		background-size: 100% auto;
-	}
-
-	#games-menu,
-	#main-menu div {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-		gap: 8px;
-		margin: 8px 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	#main-menu button {
-		width: 100%;
-		min-height: 44px;
-		font: inherit;
 	}
 }

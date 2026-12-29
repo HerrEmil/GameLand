@@ -1,32 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Regression: the game could not be played with a keyboard alone.
-//
-// 1. The splash screen had no control at all. "Click to continue" was a span
-//    with a click listener on the screen, so Tab found nothing and no key
-//    moved on: a keyboard player never reached the menu.
-//    Fix: the prompt is a real <button>. Its click bubbles to the same
-//    listener, so a click anywhere still continues.
-//
-// 2. A keyboard player could open a game and never leave it. Every game
-//    listens for keys on `document` and calls preventDefault() on its game
-//    keys without looking at where the key was pressed. With the game's own
-//    BACK button focused, that cancelled the click a button makes from Enter
-//    or Space. BACK is the only control on a game screen, and it was dead for
-//    Enter in 10 of the 13 games and for Space in all 13: 23 of 26 checks.
-//    Fix: scripts/game.js keeps Enter and Space away from the games' handlers
-//    while a button has focus, so the button's own activation runs. Every
-//    other key still reaches the game, and with nothing focused the games get
-//    Enter and Space as before.
-//
-// The games are read from the menu, so a new game is covered without touching
-// this file. Each fix was proven to fail on the tree before it (23 soft
-// failures for BACK) and to pass after it.
+// Every game listens on document. Without the shell's key handler the games
+// cancel the native click on a focused BACK button in 23 of 26 cases.
+// Exercise keyboard entry, gameplay and return for every game on the menu.
 
 async function reachMainMenu(page: Page): Promise<void> {
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
 }
 
@@ -50,13 +29,13 @@ async function backToMenu(page: Page): Promise<void> {
 }
 
 for (const key of ["Enter", "Space"]) {
-  test(`the splash screen continues with Tab then ${key}`, async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("#splash-screen")).toHaveClass(/active/);
+  test(`Tab then ${key} opens the first game directly`, async ({ page }) => {
+    await reachMainMenu(page);
+    const first = page.locator("#games-menu button").first();
     await page.keyboard.press("Tab");
-    await expect(page.locator("#splash-screen button"), "Tab focuses the continue button").toBeFocused();
+    await expect(first).toBeFocused();
     await page.keyboard.press(key);
-    await expect(page.locator("#main-menu"), `${key} continues to the menu`).toHaveClass(/active/);
+    await expect(page.locator(`#${await first.getAttribute("name")} canvas`)).toBeVisible();
   });
 }
 
@@ -66,12 +45,7 @@ test("a whole visit works without a pointer", async ({ page }) => {
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
   page.on("pageerror", (e) => pageErrors.push(String(e)));
 
-  // Splash -> menu.
-  await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#main-menu")).toHaveClass(/active/);
+  await reachMainMenu(page);
 
   // Tab along the menu to 2048 and open it.
   const target = page.locator('#main-menu button[name="tile-2048"]');
@@ -97,6 +71,8 @@ test("a whole visit works without a pointer", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
 
+  await expect(target).toBeFocused();
+
   // Open HIGH SCORES, read the score, and come back with Space.
   const scores = page.locator('#main-menu button[name="high-scores"]');
   for (let i = 0; i < 30 && !(await scores.evaluate((b) => b === document.activeElement)); i++) {
@@ -114,6 +90,7 @@ test("a whole visit works without a pointer", async ({ page }) => {
   await expect(page.locator("#high-scores button", { hasText: "BACK" })).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
+  await expect(scores).toBeFocused();
 
   expect(consoleErrors, "no console error").toEqual([]);
   expect(pageErrors, "no unhandled throw").toEqual([]);
@@ -149,6 +126,8 @@ test("BACK is reachable by Tab and works with Enter and Space in every game", as
         await expect
           .soft(page.locator(`#${name}`), `${name}: ${key} on BACK leaves the game`)
           .not.toHaveClass(/active/, { timeout: 1500 });
+
+        await expect.soft(page.locator(`#main-menu button[name="${name}"]`)).toBeFocused({ timeout: 1500 });
 
         // Recover for the next check whether or not this one passed.
         await backToMenu(page);

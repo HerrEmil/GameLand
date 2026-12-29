@@ -23,8 +23,6 @@ function isScreenScript(url: string): boolean {
 
 async function openGame(page: Page): Promise<void> {
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
   await page.locator('#main-menu button[name="missile-command"]').click();
   await expect(page.locator("#missile-command")).toHaveClass(/active/);
@@ -119,7 +117,7 @@ for (const vp of [
     // The persisted best survives a full reload (durable, not just in-memory). We do NOT reopen
     // the game — reading storage alone avoids restarting the run and racing a fresh score.
     await page.reload();
-    await expect(page.locator("#splash-screen")).toHaveClass(/active/);
+    await expect(page.locator("#main-menu")).toHaveClass(/active/);
     expect(await readHi(page), "high score persists across reload").toBe(banked);
 
     expect(script404s, "no missing screen-script 404").toEqual([]);

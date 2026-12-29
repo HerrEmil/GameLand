@@ -138,8 +138,6 @@ test("road cross scores every row of a second crossing, and its bonus", async ({
   await page.clock.install({ time: 0 });
   await page.addInitScript(installSentinels);
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
   await page.clock.pauseAt(60_000);
   await page.locator(`#main-menu button[name="${ID}"]`).click();

@@ -2,7 +2,7 @@
   "name": "gameland",
   "version": "0.0.0",
   "private": true,
-  "description": "Game Land — pre-alpha web game shell.",
+  "description": "Game Land — 13 browser arcade games with local high scores.",
   "scripts": {
     "build": "node scripts-build/build.mjs",
     "lint:css": "stylelint \"styles/**/*.css\"",

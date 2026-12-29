@@ -354,10 +354,10 @@ carny.screens["astro-drift"] = (function () {
 		back.addEventListener("click", function () { game.showScreen("main-menu"); });
 		el.appendChild(back);
 
-		hold(padBtn("◄", "left:14px;bottom:16px"), "rl");
-		hold(padBtn("►", "left:100px;bottom:16px"), "rr");
-		hold(padBtn("●", "right:100px;bottom:16px"), "fire");
-		hold(padBtn("▲", "right:14px;bottom:16px"), "th");
+		hold(padBtn("◄", "left:min(14px,25vw - 74px);bottom:16px"), "rl");
+		hold(padBtn("►", "left:min(100px,50vw - 76px);bottom:16px"), "rr");
+		hold(padBtn("●", "right:min(100px,50vw - 76px);bottom:16px"), "fire");
+		hold(padBtn("▲", "right:min(14px,25vw - 74px);bottom:16px"), "th");
 
 		cv.addEventListener("pointerdown", function (e) {
 			e.preventDefault(); unlockAudio();

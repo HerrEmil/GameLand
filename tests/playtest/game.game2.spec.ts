@@ -21,8 +21,6 @@ function isScreenScript(url: string): boolean {
 
 async function openGame2(page: Page): Promise<void> {
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
   await page.locator('#main-menu button[name="game2"]').click();
   await expect(page.locator("#game2")).toHaveClass(/active/);

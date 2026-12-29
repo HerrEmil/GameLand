@@ -20,8 +20,6 @@ const DELAY_MS = 600;
 
 async function reachMainMenu(page: Page): Promise<void> {
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-  await page.locator("#splash-screen").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
 }
 

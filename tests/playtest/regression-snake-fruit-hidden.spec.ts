@@ -54,7 +54,6 @@ for (const vp of [
     await page.addInitScript(installSentinels);
     await page.clock.pauseAt(60_000);
     await page.goto("/");
-    await page.locator("#splash-screen").click();
     await page.locator('#main-menu button[name="snake"]').click();
     await expect(page.locator("#snake")).toHaveClass(/active/);
     await page.clock.runFor(100);

@@ -1,7 +1,7 @@
 window.carny = { screens: {} };
 
 carny.game = (function () {
-	// Screen scripts are loaded on first use so each game (potentially a large
+	// Games and High Scores load on first use so each game (potentially a large
 	// chunk) is only fetched when the player navigates to it. The script for
 	// screen id X lives at scripts/screen.X.js and registers carny.screens[X].
 	// The perf build content-hashes any asset over 5 KB, so scripts larger than
@@ -12,6 +12,7 @@ carny.game = (function () {
 	// to the plain path.
 	var loading = {},
 		manifest,
+		menuButton,
 		request = 0;
 
 	function loadManifest() {
@@ -47,21 +48,29 @@ carny.game = (function () {
 		return loading[screenId];
 	}
 
+	function activate(screenId) {
+		var active = document.querySelector("#game .screen.active");
+		if (active) {
+			active.classList.remove("active");
+		}
+		document.getElementById(screenId).classList.add("active");
+	}
+
 	function showScreen(screenId) {
 		// Only the latest request may switch screens. A script that arrives
 		// after the player picked something else must not take the screen back.
 		var token = ++request;
+		if (screenId === "main-menu") {
+			activate(screenId);
+			menuButton.focus();
+			return;
+		}
 		loadScreen(screenId).then(function () {
 			if (token !== request) {
 				return;
 			}
-			var activeScreen = document.querySelector("#game .screen.active"),
-				screen = document.getElementById(screenId);
-			if (activeScreen) {
-				activeScreen.classList.remove("active");
-			}
 			carny.screens[screenId].run();
-			screen.classList.add("active");
+			activate(screenId);
 		}).catch(function (err) {
 			console.error("game: failed to show screen '" + screenId + "'", err);
 		});
@@ -75,6 +84,14 @@ carny.game = (function () {
 	}
 
 	function setup() {
+		document.getElementById("main-menu").addEventListener("click", function (event) {
+			if (event.target.nodeName === "BUTTON") {
+				menuButton = event.target;
+				showScreen(menuButton.name);
+			}
+		});
+		activate("main-menu");
+
 		// Enter and Space on a focused button belong to the button. The games
 		// listen for keys on document and preventDefault() their game keys,
 		// which cancels the button's click, so keep those two keys from them
@@ -90,18 +107,9 @@ carny.game = (function () {
 	return {
 		setup: setup,
 		updateBest: updateBest,
-		loadScreen: loadScreen,
 		showScreen: showScreen
 	};
 }());
 
 // Boot. This script is deferred, so the screen elements exist by now.
-(function () {
-	var standalone = window.navigator.standalone !== false;
-	carny.game.setup();
-	carny.game.showScreen(standalone ? "splash-screen" : "install-screen");
-	if (standalone) {
-		// Warm the main-menu script while the player sits on the splash screen.
-		carny.game.loadScreen("main-menu").catch(function () {});
-	}
-}());
+carny.game.setup();

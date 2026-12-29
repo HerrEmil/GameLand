@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-	<meta name="description" content="Pre-alpha version of upcoming web game Game Land by Emil.">
+	<meta name="description" content="Play 13 arcade games by Emil in your browser and beat your best scores on this device.">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
 
@@ -28,34 +28,19 @@
 
 	<meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-	<!-- Preload critical font and the initial screen's lazy-loaded script -->
+	<!-- Preload critical font -->
 	<link rel="preload" href="fonts/roboto-regular.woff2" as="font" type="font/woff2" crossorigin>
-	<link rel="preload" href="scripts/screen.splash-screen.js" as="script">
 </head>
 <body>
 	<div id="game">
-		<!-- Loading/Splash Screen -->
-		<div class="screen" id="splash-screen">
-			<picture>
-				<source srcset="images/logo.webp" type="image/webp">
-				<img class="logo" src="images/logo.jpg" alt="Game Land logo">
-			</picture><br>
-			<span>(this is the loading screen)</span><br>
-			<button type="button" class="continue">Click to continue</button>
-		</div>
-
-		<!-- Installation prompt displayed on iPad -->
-		<div class="screen" id="install-screen">
-			<picture>
-				<source srcset="images/logo.webp" type="image/webp">
-				<img class="logo" src="images/logo.jpg" alt="Game Land logo">
-			</picture><br>
-			<span>Click the <img src="images/install-icon.png" alt="Install icon"> button and Add to Home Screen to install Game Land!</span>
-		</div>
-
-		<!-- Main menu and game selection screen -->
 		<div class="screen" id="main-menu">
-			<span>(this is the main menu)</span><br>
+			<h1>
+				<picture>
+					<source srcset="images/logo.webp" type="image/webp">
+					<img class="logo" src="images/logo.jpg" width="800" height="335" alt="Game Land">
+				</picture>
+			</h1>
+			<p>Pick a game and beat your best score.</p>
 			<ul id="games-menu">
 				<li><button type="button" name="bear-hunt">BEAR HUNT</button></li>
 				<li><button type="button" name="game2">BLOCK BREAKER</button></li>
@@ -71,18 +56,10 @@
 				<li><button type="button" name="missile-command">MISSILE COMMAND</button></li>
 				<li><button type="button" name="astro-drift">ASTRO DRIFT</button></li>
 			</ul>
-			<div>
-				<button type="button" name="help-screen" disabled title="Coming soon">HELP</button>
-				<button type="button" name="high-scores">HIGH SCORES</button>
-				<button type="button" name="settings-screen" disabled title="Coming soon">SETTINGS</button>
-			</div>
+			<button type="button" name="high-scores">HIGH SCORES</button>
 		</div>
 
-		<div class="screen" id="help-screen"></div>
-
 		<div class="screen" id="high-scores"></div>
-
-		<div class="screen" id="settings-screen"></div>
 
 		<div class="screen" id="bear-hunt"></div>
 

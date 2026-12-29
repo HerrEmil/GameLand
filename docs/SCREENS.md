@@ -1,14 +1,10 @@
 # Game Land screen map
 
-Game Land is one page with no routes. Every view is a `<div class="screen">` in `index.html`, and `carny.game.showScreen(id)` in `scripts/game.js` swaps which one is active. The URL never changes, so a screen can only be reached by clicking through from the splash screen.
-
-Each screen's code is `scripts/screen.<id>.js`, loaded the first time the screen is shown.
+Game Land opens directly to 13 arcade games and local high scores. Each view is a `<div class="screen">` in `index.html`. The deferred core script in `scripts/game.js` activates the menu without fetching the manifest or any screen scripts. On the first selection, `carny.game.showScreen(id)` loads `scripts/screen.<id>.js` and switches views without changing the URL.
 
 ```mermaid
 flowchart LR
-  Boot((open /)) --> Splash[splash-screen]
-  Boot -.->|iOS Safari, not installed| Install[install-screen]
-  Splash -->|click anywhere| Menu[main-menu]
+  Boot((open /)) --> Menu[main-menu]
   Menu -->|game button| Game[one of 13 games]
   Menu -->|HIGH SCORES| Scores[high-scores]
   Game -->|back button| Menu
@@ -17,16 +13,15 @@ flowchart LR
 
 ## Reaching a screen
 
-1. Open `/`. The page boots to `splash-screen`. On iOS Safari outside an installed app it boots to `install-screen` instead, which has no way forward.
-2. Click `#splash-screen` to reach `main-menu`.
-3. Click `#main-menu button[name="<id>"]`. The button's `name` is the screen id.
-4. Every game and `high-scores` has one back button, `#<id> button`, which returns to `main-menu`.
+1. Open `/` in a browser tab or from an iOS home-screen shortcut.
+2. Choose a game or High Scores. The button's `name` is the screen id.
+3. Use BACK to return to the menu. Focus returns to the same button.
 
-The same path works from the keyboard: Tab to the splash screen's continue button, Tab along the menu, and Tab once inside a game to reach its back button. Enter and Space press the focused button. `scripts/game.js` keeps those two keys away from the games while a button has focus, because the games listen on `document` and would cancel the press. `regression-keyboard-navigation.spec.ts` walks this path for every game on the menu.
+Tab through the choices and press Enter or Space to open one. Inside a game, Tab once to reach BACK. The shell keeps Enter and Space away from the games while a button has focus because the games listen on `document` and would cancel the press. `regression-keyboard-navigation.spec.ts` walks this path for every game.
 
 ## Window sizes
 
-The splash screen, the menu and High Scores are drawn on a board of 1024 by 748 px, centred in the window. In a window narrower than 1024 px the board takes the window's width instead: the menu becomes a grid of buttons at least 44 px tall, and High Scores puts its back button above the list. A screen taller than the window scrolls with the page. Games ignore the board and fill the window.
+The menu and High Scores are drawn on a board of 1024 by 748 px, centred in the window. In a window narrower than 1024 px the board takes the window's width. Menu buttons wrap and stay at least 44 px tall. Below 780 px, High Scores puts its back button above the list. A screen taller than the window scrolls with the page. Games ignore the board and fill the window.
 
 Each game sizes its HUD and its end-screen text from the window's width, so they fit a window as narrow as 320 px; `regression-game-text-fits.spec.ts` plays the seven games that once drew them too wide to their end screens at that width.
 
@@ -36,9 +31,7 @@ The page sets `width=device-width`, so a phone lays it out at its own width. A s
 
 | Screen id | Menu label | What it is | Browser test |
 | --- | --- | --- | --- |
-| `splash-screen` | — | Title screen; any click continues, and so does its continue button | every spec passes through it |
-| `install-screen` | — | "Add to Home Screen" prompt for iOS Safari | none |
-| `main-menu` | — | The 13 game buttons plus HELP, HIGH SCORES, SETTINGS | `regression-dead-menu-buttons.spec.ts`, `regression-shell-layout.spec.ts` |
+| `main-menu` | — | The 13 game buttons and HIGH SCORES | `regression-dead-menu-buttons.spec.ts`, `regression-shell-layout.spec.ts` |
 | `bear-hunt` | BEAR HUNT | Bear Hunt | `game.bear-hunt.spec.ts` |
 | `game2` | BLOCK BREAKER | Paddle-and-ball brick game | `game.game2.spec.ts` |
 | `game3` | CAVE FLYER | Hold-to-thrust jetpack through cave gaps | `game.game3.spec.ts` |
@@ -53,8 +46,6 @@ The page sets `width=device-width`, so a phone lays it out at its own width. A s
 | `missile-command` | MISSILE COMMAND | Missile Command | `game.missile-command.spec.ts` |
 | `astro-drift` | ASTRO DRIFT | Astro Drift | `game.astro-drift.spec.ts` |
 | `high-scores` | HIGH SCORES | Best score per game, read from `localStorage` (`gameland.hi.<id>`) | `regression-shell-layout.spec.ts`, `regression-best-score-saved.spec.ts` |
-| `help-screen` | HELP (disabled) | Empty placeholder; the button is disabled | — |
-| `settings-screen` | SETTINGS (disabled) | Empty placeholder; the button is disabled | — |
 
 Three ids do not match their names: `game2` is Block Breaker, `game3` is Cave Flyer and `game4` is Tower Stack.
 

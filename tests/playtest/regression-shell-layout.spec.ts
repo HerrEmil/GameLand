@@ -1,6 +1,6 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 
-// Regression: the shell (splash, menu, high scores) was a fixed 1024x748 board
+// Regression: the shell (menu and high scores) was a fixed 1024x748 board
 // that only worked in a window at least that big.
 //
 // - On a phone the viewport meta had no width=device-width, so the browser laid
@@ -33,16 +33,10 @@ async function boot(page: Page, scores = 0): Promise<void> {
     }, [GAMES, scores] as const);
   }
   await page.goto("/");
-  await expect(page.locator("#splash-screen")).toHaveClass(/active/);
-}
-
-async function toMenu(page: Page): Promise<void> {
-  await page.locator("#splash-screen .continue").click();
   await expect(page.locator("#main-menu")).toHaveClass(/active/);
 }
 
 async function toHighScores(page: Page): Promise<void> {
-  await toMenu(page);
   await page.locator('#main-menu button[name="high-scores"]').click();
   await expect(page.locator("#high-scores")).toHaveClass(/active/);
 }
@@ -68,6 +62,40 @@ function overlaps(a: Box, b: Box): boolean {
   return a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom;
 }
 
+test.describe("in a short iPhone browser tab", () => {
+  test.use({ ...phone("iPhone SE"), viewport: { width: 320, height: 460 } });
+
+  test("play without installing and return from the last game", async ({ page }) => {
+    // Chromium's phone emulation doesn't set Safari's browser-tab flag.
+    await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: false }));
+    const scripts: string[] = [];
+    page.on("request", r => {
+      if (/\/(asset-manifest\.json|scripts\/screen\.)/.test(r.url())) scripts.push(r.url());
+    });
+    await boot(page);
+    expect(scripts, "opening the menu requires only the shell").toEqual([]);
+    const win = await windowSize(page);
+    expect(win.pageWidth).toBeLessThanOrEqual(win.width);
+    await page.locator('#games-menu button[name="astro-drift"]').tap();
+    await expect(page.locator("#astro-drift canvas")).toBeVisible();
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 460 });
+      const pads = await boxes(page, '#astro-drift button[tabindex="-1"]');
+      expect(pads).toHaveLength(4);
+      let end = 0;
+      for (const pad of pads) {
+        expect([pad.w, pad.h]).toEqual([74, 74]);
+        expect(pad.x, "each pad is clear of its neighbour").toBeGreaterThan(end);
+        expect(pad.right).toBeLessThanOrEqual(width);
+        end = pad.right;
+      }
+    }
+    await page.locator("#astro-drift button", { hasText: "BACK" }).tap();
+    await expect(page.locator("#main-menu")).toHaveClass(/active/);
+    await expect(page.locator('#games-menu button[name="astro-drift"]')).toBeFocused();
+  });
+});
+
 for (const name of ["iPhone 13", "iPhone 13 landscape", "Pixel 7"]) {
   test.describe(`on a phone (${name})`, () => {
     test.use(phone(name));
@@ -79,18 +107,17 @@ for (const name of ["iPhone 13", "iPhone 13 landscape", "Pixel 7"]) {
       expect(win.width, "the layout is as wide as the phone").toBe(devices[name].viewport.width);
       expect(win.pageWidth, "nothing to scroll sideways to").toBeLessThanOrEqual(win.width);
       expect(win.pageHeight, "nothing to scroll down to").toBeLessThanOrEqual(win.height);
-      const [go] = await boxes(page, "#splash-screen .continue");
-      expect(go.x, "continue starts on screen").toBeGreaterThanOrEqual(0);
-      expect(go.right, "continue ends on screen").toBeLessThanOrEqual(win.width);
-      expect(go.bottom, "continue is above the fold").toBeLessThanOrEqual(win.height);
+      const [logo] = await boxes(page, "#main-menu .logo");
+      expect(logo.x, "logo starts on screen").toBeGreaterThanOrEqual(0);
+      expect(logo.right, "logo ends on screen").toBeLessThanOrEqual(win.width);
+      expect(logo.bottom, "logo is above the fold").toBeLessThanOrEqual(win.height);
     });
 
     test("every menu button is finger-sized and on screen", async ({ page }) => {
       await boot(page);
-      await toMenu(page);
       const win = await windowSize(page);
       const buttons = await boxes(page, "#main-menu button");
-      expect(buttons).toHaveLength(GAMES.length + 3);
+      expect(buttons).toHaveLength(GAMES.length + 1);
       for (const b of buttons) {
         expect(b.h, "tall enough for a finger").toBeGreaterThanOrEqual(44);
         expect(b.x).toBeGreaterThanOrEqual(0);
@@ -103,7 +130,6 @@ for (const name of ["iPhone 13", "iPhone 13 landscape", "Pixel 7"]) {
 
     test("a tap opens a game that fills the screen, and BACK is finger-sized", async ({ page }) => {
       await boot(page);
-      await toMenu(page);
       await page.locator('#main-menu button[name="snake"]').tap();
       await expect(page.locator("#snake")).toHaveClass(/active/);
       const win = await windowSize(page);
@@ -165,7 +191,6 @@ test.describe("in a laptop window shorter than the board (1366x657)", () => {
     await boot(page);
     const [board] = await boxes(page, "#game");
     expect(board.y, "the board's top edge is not above the window").toBeGreaterThanOrEqual(0);
-    await toMenu(page);
     const [first] = await boxes(page, "#main-menu button");
     expect(first.y, "BEAR HUNT is not cut off at the top").toBeGreaterThanOrEqual(0);
     await page.locator('#main-menu button[name="bear-hunt"]').click();
@@ -179,13 +204,11 @@ test.describe("in a small window on a big monitor (800x600)", () => {
 
   test("the whole menu is on screen", async ({ page }) => {
     await boot(page);
-    const start = await windowSize(page);
-    expect(start.pageWidth, "nothing to scroll sideways to").toBeLessThanOrEqual(start.width);
-    const [go] = await boxes(page, "#splash-screen .continue");
-    expect(go.x).toBeGreaterThanOrEqual(0);
-    expect(go.right).toBeLessThanOrEqual(start.width);
-    await toMenu(page);
     const win = await windowSize(page);
+    expect(win.pageWidth, "nothing to scroll sideways to").toBeLessThanOrEqual(win.width);
+    const [logo] = await boxes(page, "#main-menu .logo");
+    expect(logo.x).toBeGreaterThanOrEqual(0);
+    expect(logo.right).toBeLessThanOrEqual(win.width);
     for (const b of await boxes(page, "#main-menu button")) {
       expect(b.x, "button starts on screen").toBeGreaterThanOrEqual(0);
       expect(b.right, "button ends on screen").toBeLessThanOrEqual(win.width);
@@ -202,11 +225,17 @@ test.describe("in a window bigger than the board (1280x800)", () => {
     await boot(page);
     const [board] = await boxes(page, "#game");
     expect([board.x, board.y, board.w, board.h]).toEqual([128, 16, 1024, 748]);
-    await toMenu(page);
-    const [menuBoard] = await boxes(page, "#game");
-    expect([menuBoard.x, menuBoard.y, menuBoard.w, menuBoard.h]).toEqual([128, 16, 1024, 748]);
-    const [first] = await boxes(page, "#main-menu button");
-    expect([first.x, first.y]).toEqual([168, 55]);
+    const [logo] = await boxes(page, "#main-menu .logo");
+    expect(logo.x + logo.w / 2).toBe(board.x + board.w / 2);
+    const buttons = await boxes(page, "#main-menu button");
+    expect(buttons).toHaveLength(GAMES.length + 1);
+    for (const b of buttons) {
+      expect(b.x).toBeGreaterThanOrEqual(board.x);
+      expect(b.right).toBeLessThanOrEqual(board.right);
+      expect(b.y).toBeGreaterThan(logo.bottom);
+      expect(b.bottom).toBeLessThanOrEqual(board.bottom);
+      expect(b.h).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("high scores: a few rows leave the board and BACK where they were", async ({ page }) => {
