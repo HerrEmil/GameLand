@@ -268,6 +268,7 @@ carny.screens["game2"] = (function () {
 		});
 		document.addEventListener("keydown", onKey);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", function () { s.left = s.right = false; });
 		window.addEventListener("resize", size);
 	}
 

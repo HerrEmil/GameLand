@@ -366,6 +366,7 @@ carny.screens["astro-drift"] = (function () {
 		});
 		document.addEventListener("keydown", onKeyDown);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", function () { keys.rl = keys.rr = keys.th = keys.fire = false; });
 		window.addEventListener("resize", size);
 	}
 

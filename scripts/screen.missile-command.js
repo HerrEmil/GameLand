@@ -378,6 +378,7 @@ carny.screens["missile-command"] = (function () {
 		cv.addEventListener("pointermove", onMove);
 		document.addEventListener("keydown", onKey);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", function () { s.keys.l = s.keys.r = s.keys.u = s.keys.d = 0; });
 		window.addEventListener("resize", size);
 	}
 

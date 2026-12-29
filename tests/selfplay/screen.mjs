@@ -78,6 +78,7 @@ export function compile(id, source = read('scripts/screen.' + id + '.js')) {
     }
     return {
       view: screen.view, tick, hold,
+      blur() { held.clear(); window.emit('blur'); },
       saved: () => Number(store.get('gameland.hi.' + id) ?? 0),
       press(key = ' ') { hold(key, true); hold(key, false); },
       point(x, y, type = 'pointerdown') {

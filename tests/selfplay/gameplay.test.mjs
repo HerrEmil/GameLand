@@ -115,3 +115,25 @@ test('Block Breaker can grow from a short landscape window with a missed ball', 
   g.resize(375, 812);
   assert(Number.isFinite(s.by));
 });
+
+// Switching away while playing can send keyup to a different window.
+for (const [id, key] of Object.entries({
+  game2: 'ArrowLeft', game3: ' ', 'dash-run': 'ArrowDown', 'sky-hopper': 'd',
+  'star-blaster': 'a', 'missile-command': 'ArrowRight', 'astro-drift': 'ArrowUp',
+})) {
+  test(id + ' releases held controls when the window loses focus', () => {
+    const open = compile(id);
+    function run(release) {
+      const g = open(1, 375, 812);
+      if (id === 'dash-run') g.press();
+      g.hold(key, true);
+      g.tick();
+      release(g);
+      for (let frame = 0; frame < 10; frame++) g.tick();
+      return g.view().s;
+    }
+    const released = run(g => g.hold(key, false));
+    assert.notDeepEqual(run(() => {}), released);
+    assert.deepEqual(run(g => g.blur()), released);
+  });
+}

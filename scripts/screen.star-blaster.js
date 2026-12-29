@@ -342,6 +342,7 @@ carny.screens["star-blaster"] = (function () {
 		cv.addEventListener("pointercancel", onUp);
 		document.addEventListener("keydown", onKey);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", function () { s.dir = 0; s.ptr = null; });
 		window.addEventListener("resize", size);
 	}
 

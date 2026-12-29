@@ -249,6 +249,7 @@ carny.screens["game3"] = (function () {
 		cv.addEventListener("pointerleave", thrustOff);
 		document.addEventListener("keydown", onKey);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", thrustOff);
 		window.addEventListener("resize", size);
 	}
 

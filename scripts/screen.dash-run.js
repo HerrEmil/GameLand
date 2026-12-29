@@ -333,6 +333,7 @@ carny.screens["dash-run"] = (function () {
 		cv.addEventListener("pointercancel", onCancel);
 		document.addEventListener("keydown", onKey);
 		document.addEventListener("keyup", onKeyUp);
+		window.addEventListener("blur", function () { s.duck = false; duckPid = null; });
 		window.addEventListener("resize", size);
 	}
 
