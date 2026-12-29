@@ -233,8 +233,15 @@ carny.screens["bear-hunt"] = (function () {
 		e.preventDefault();
 	}
 	function size() {
+		var w = W, h = H;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
+		if (!s) { return; }
+		s.ax *= W / w; s.ay *= H / h;
+		s.bears.forEach(function (b) {
+			b.x *= W / w;
+			b.by = 130 + (b.by - 130) * Math.max(80, H - 340) / Math.max(80, h - 340);
+		});
 	}
 	function setup() {
 		el = document.getElementById("bear-hunt");

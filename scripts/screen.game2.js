@@ -229,9 +229,22 @@ carny.screens["game2"] = (function () {
 		else if (e.key === "ArrowRight") { s.right = false; }
 	}
 	function size() {
+		var w = W, h = H;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		if (s) { layout(); }
+		if (!s) { return; }
+		// Keep the ball in the same part of the board. The brick rows have a
+		// minimum height, so scaling by H alone can put a returning ball inside a brick.
+		var bottom = s.top + s.rows * (s.bh + s.gap), paddle = s.py;
+		s.px *= W / w;
+		layout();
+		if (!s.launched) { rest(); return; }
+		var edge = s.top + s.rows * (s.bh + s.gap);
+		s.bx *= W / w;
+		if (s.by >= paddle) { s.by = s.py + (s.by - paddle) * H / h; }
+		else if (s.by < bottom) { s.by = s.top + (s.by - s.top) * (edge - s.top) / (bottom - s.top); }
+		else { s.by = edge + (s.by - bottom) * (s.py - edge) / (paddle - bottom); }
+		s.vx *= H / h; s.vy *= H / h;
 	}
 	function setup() {
 		el = document.getElementById("game2");

@@ -1,8 +1,5 @@
 carny.screens["star-blaster"] = (function () {
-	// Star Blaster — a formation shooter (screen id "star-blaster"). Your bottom ship AUTO-FIRES
-	// upward; you STEER (arrows / A·D / drag) to aim and dodge a block of invaders that marches,
-	// steps down and quickens while dropping bombs. Kills are the score, and the wave marches over
-	// the muzzle so hands-off fire banks the playtest's early points. Standard screen convention.
+	// Star Blaster — steer to aim and dodge the bombs. The ship auto-fires.
 	var game = carny.game,
 		HI = "gameland.hi.star-blaster",
 		TAU = 6.2831853,
@@ -305,9 +302,25 @@ carny.screens["star-blaster"] = (function () {
 		raf = requestAnimationFrame(frame);
 	}
 
+	// Preserve progress toward the ship, accounting for the changing row height.
+	function limit() {
+		var lastRow = Math.floor(s.alive.lastIndexOf(1) / COLS);
+		return shipY() - shipHW() * 0.7 - eR() - (lastRow + 0.5) * stepY();
+	}
 	function size() {
+		var w = W, h = H, end = s && limit(), hit = shipHW() * 0.7;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
+		if (!s) { return; }
+		var x = W / w, y = H / h;
+		s.sx *= x; s.vx *= x; s.ox *= x; s.fy *= limit() / end;
+		if (s.ptr !== null) { s.ptr *= x; }
+		s.bullets.concat(s.bombs).forEach(function (b) { b.x *= x; b.y *= y; b.vy *= y; });
+		// Keep the distance to the edge of the ship when its hitbox grows.
+		s.bombs.forEach(function (b) {
+			var offset = (b.y - shipY()) / (hit * y);
+			b.y += Math.max(-1, Math.min(1, offset)) * (shipHW() * 0.7 - hit * y);
+		});
 	}
 	function setup() {
 		el = document.getElementById("star-blaster");

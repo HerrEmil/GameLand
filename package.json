@@ -7,7 +7,9 @@
     "build": "node scripts-build/build.mjs",
     "lint:css": "stylelint \"styles/**/*.css\"",
     "size": "size-limit",
-    "test": "playwright test",
+    "selfplay": "node tests/selfplay/run.mjs",
+    "test:selfplay": "node --test tests/selfplay/gameplay.test.mjs",
+    "test": "npm run test:selfplay && playwright test",
     "test:playtest": "playwright test"
   },
   "devDependencies": {

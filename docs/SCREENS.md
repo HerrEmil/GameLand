@@ -64,4 +64,4 @@ Each game saves a new best in `localStorage` under `gameland.hi.<id>` as soon as
 
 ## Evidence
 
-`npm test` builds `dist/`, serves it on port 5052 and runs the specs in `tests/playtest/`. A local run leaves a screenshot per test in `test-results/<test>-chromium/test-finished-1.png`, a `trace.zip` beside it for a failed test, and an HTML report in `playwright-report/index.html`. Both folders are git-ignored. A change to a screen with no browser test needs a new spec, or it leaves no picture.
+`npm test` runs the [seeded gameplay checks](../tests/selfplay/README.md), then builds `dist/`, serves it on port 5052 and runs the specs in `tests/playtest/`. A local run leaves a screenshot per test in `test-results/<test>-chromium/test-finished-1.png`, a `trace.zip` beside it for a failed test, and an HTML report in `playwright-report/index.html`. Both folders are git-ignored. A change to a screen with no browser test needs a new spec, or it leaves no picture.

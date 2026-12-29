@@ -1,11 +1,5 @@
 carny.screens["sky-hopper"] = (function () {
-	// Sky Hopper — an endless vertical climber (screen id "sky-hopper"). The hopper
-	// auto-bounces off one-way platforms under gravity; you only STEER left/right
-	// (arrows / A·D or drag). Height climbed is the score, and a centred starter
-	// ladder banks points hands-off from the opening bounce — the deterministic early
-	// score the playtest hangs on. Higher up, platforms narrow, space out and turn to
-	// moving / crumbling / spring types as the sky darkens. Viewport-derived geometry;
-	// same lazy-load + firstRun convention (over 5 KB so the perf build hashes it).
+	// Sky Hopper — steer between platforms. Height climbed is the score.
 	var game = carny.game,
 		HI = "gameland.hi.sky-hopper",
 		TAU = 6.2831853,
@@ -277,9 +271,17 @@ carny.screens["sky-hopper"] = (function () {
 	}
 
 	function size() {
+		var w = W, h = H, r = hopR();
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		if (s && !s.started) { reset(); }
+		if (!s) { return; }
+		if (!s.started) { reset(); return; }
+		var x = W / w, y = H / h, feet = hopR() - r * y;
+		s.x *= x; s.vx *= x; s.vy *= y;
+		s.y *= y;
+		s.climb *= y; s.top = s.top * y + feet;
+		if (s.ptr !== null) { s.ptr *= x; }
+		s.plats.forEach(function (p) { p.x *= x; p.y = p.y * y + feet; p.w *= x; p.vx *= x; });
 	}
 	function setup() {
 		el = document.getElementById("sky-hopper");

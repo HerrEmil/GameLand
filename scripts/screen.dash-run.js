@@ -1,10 +1,5 @@
 carny.screens["dash-run"] = (function () {
-	// Dash Run — an endless side-scrolling runner (screen id "dash-run"). JUMP the
-	// cacti, DUCK the birds; one touch ends the run and distance is the score. All
-	// geometry derives from the viewport each frame so a resize just rescales, and
-	// the long clear lead-in banks a first point before the first obstacle (a
-	// deterministic early score for the playtest, like Road Cross / Snake). Same
-	// lazy-load + firstRun convention; over 5 KB so the build content-hashes it.
+	// Dash Run — jump the cacti, duck the birds. Distance is the score.
 	var game = carny.game,
 		HI = "gameland.hi.dash-run",
 		TAU = 6.2831853,
@@ -35,11 +30,11 @@ carny.screens["dash-run"] = (function () {
 	function loadHi() { try { return parseInt(localStorage.getItem(HI), 10) || 0; } catch (e) { return 0; } }
 	function saveHi(v) { try { localStorage.setItem(HI, v); } catch (e) {} }
 
-	// Viewport-derived geometry. Runner sits at a fixed screen column; everything
-	// else scales off the standing height so a phone and a desktop play the same.
+	// Speed scales with width. On a tall phone a height-only cactus can
+	// take longer to pass than the runner spends in the air.
 	function geo() {
 		groundY = Math.round(H * 0.82);
-		standH = Math.max(52, Math.round(H * 0.15));
+		standH = Math.max(52, Math.round(Math.min(W, H) * 0.15));
 		duckH = Math.round(standH * 0.55);
 		runW = Math.round(standH * 0.62);
 		runX = Math.round(W * 0.16);
@@ -310,10 +305,15 @@ carny.screens["dash-run"] = (function () {
 	function onCancel(e) { if (e && e.pointerId === duckPid) { s.duck = false; duckPid = null; } }
 
 	function size() {
+		var w = W, h = H, ground = groundY;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
 		geo();
-		if (s && s.onGround) { s.feetY = groundY; }
+		if (!s) { return; }
+		s.feetY = groundY + (s.feetY - ground) * H / h;
+		s.vy *= H / h;
+		s.gap *= W / w; s.since *= W / w;
+		s.obs.forEach(function (o) { o.x *= W / w; });
 	}
 	function setup() {
 		el = document.getElementById("dash-run");

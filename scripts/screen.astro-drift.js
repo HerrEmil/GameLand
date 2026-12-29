@@ -1,6 +1,5 @@
 carny.screens["astro-drift"] = (function () {
-	// Astro Drift — free-flight rock blasting. Thrust with momentum in a
-	// screen-wrapping void; shots split rocks. Keys/buttons/tap fly and fire.
+	// Astro Drift — thrust, wrap and shoot.
 	var game = carny.game,
 		HI = "gameland.hi.astro-drift",
 		firstRun = true, el, cv, c,
@@ -44,8 +43,6 @@ carny.screens["astro-drift"] = (function () {
 	function spawnWave() {
 		var n = Math.min(9, 3 + s.wave), spd = U * (0.06 + s.wave * 0.011), i, t, x, y;
 		for (i = 0; i < n; i++) {
-			// spawn clear of the centred ship; capped retries so a near-square
-			// viewport (whole screen inside the exclusion disc) can never hang
 			x = Math.random() * W; y = Math.random() * H;
 			for (t = 0; t < 30 && Math.hypot(x - W / 2, y - H / 2) < U * 0.5; t++) {
 				x = Math.random() * W; y = Math.random() * H;
@@ -330,8 +327,14 @@ carny.screens["astro-drift"] = (function () {
 	}
 
 	function size() {
+		var w = W, h = H, u = U;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748; U = Math.min(W, H);
 		if (cv) { cv.width = W; cv.height = H; }
+		if (s) {
+			s.rocks.concat(s.ship, s.bul).forEach(function (o) {
+				o.x *= W / w; o.y *= H / h; o.vx *= U / u; o.vy *= U / u;
+			});
+		}
 	}
 
 	function setup() {

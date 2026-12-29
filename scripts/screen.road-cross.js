@@ -1,12 +1,5 @@
 carny.screens["road-cross"] = (function () {
-	// Road Cross — a Frogger-style lane crossing game (screen id "road-cross").
-	// Hop the frog up through lanes of traffic to the far bank; each reached row
-	// banks a point, a crossing awards a bonus and speeds the traffic up, a car
-	// touch costs one of three lives. Discrete grid hops (no physics). Lanes are
-	// in CELL units, projected through the current cell size each frame so resize
-	// just rescales. At reset every lane is phased with a gap dead-centre on the
-	// frog column, so the opening hop always lands safe. Lazy-load + firstRun;
-	// content-hashed.
+	// Road Cross — keep the same grid on resize, including the start of a hop.
 	var game = carny.game,
 		HI = "gameland.hi.road-cross",
 		TAU = 6.2831853,
@@ -284,10 +277,13 @@ carny.screens["road-cross"] = (function () {
 	}
 
 	function size() {
+		var w = W, h = H;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		// Rescale cells only; metrics() here would bump R without rebuilding s.rows (crash).
-		if (s) { cw = W / C; ch = H / R; if (!(s.hop > 0)) { s.fx = colX(s.col); s.fy = rowY(s.row); } }
+		if (!s) { return; }
+		cw = W / C; ch = H / R;
+		s.fx *= W / w; s.fy *= H / h;
+		if (s.hf) { s.hf.x *= W / w; s.hf.y *= H / h; }
 	}
 	function setup() {
 		el = document.getElementById("road-cross");

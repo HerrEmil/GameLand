@@ -218,9 +218,17 @@ carny.screens["game3"] = (function () {
 	function onKeyUp(e) { if (isFlyKey(e.key)) { thrustOff(); } }
 
 	function size() {
+		var w = W, h = H, width = s && s.ww;
 		W = window.innerWidth || 1024; H = window.innerHeight || 748;
 		if (cv) { cv.width = W; cv.height = H; }
-		if (s) { if (s.started) { metrics(); } else { reset(); } }
+		if (!s) { return; }
+		if (!s.started) { reset(); return; }
+		metrics();
+		s.ww = width * W / w;
+		s.py *= H / h; s.vy *= H / h; s.dist *= W / w;
+		s.walls.forEach(function (wall) {
+			wall.x *= W / w; wall.gt *= H / h; wall.gb *= H / h;
+		});
 	}
 	function setup() {
 		el = document.getElementById("game3");
